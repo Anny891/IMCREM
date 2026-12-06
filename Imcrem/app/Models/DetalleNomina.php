@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class DetalleNomina extends Model
+{
+    protected $table = 'detalle_nominas';
+
+    protected $fillable = ['salario_periodo', 'bonificaciones', 'deducciones', 'total_neto', 'observaciones'];
+
+    protected function casts(): array
+    {
+        return ['salario_periodo' => 'decimal:2', 'bonificaciones' => 'decimal:2', 'deducciones' => 'decimal:2', 'total_neto' => 'decimal:2'];
+    }
+}
