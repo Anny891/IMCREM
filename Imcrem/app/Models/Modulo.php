@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Modulo extends Model
+class Modulo extends ModelBase
 {
     protected $table = 'modulos';
 
@@ -14,4 +14,6 @@ class Modulo extends Model
     {
         return ['estado' => 'boolean'];
     }
+    public function empresaModulos(){ return $this->hasMany(EmpresaModulo::class,'modulo_id'); }
+    public function empresas(){ return $this->belongsToMany(Empresa::class,'empresa_modulo','modulo_id','empresa_id')->withPivot(['habilitado','deleted_at'])->withTimestamps()->wherePivotNull('deleted_at'); }
 }

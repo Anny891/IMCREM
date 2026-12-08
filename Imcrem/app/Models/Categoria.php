@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Categoria extends Model
+class Categoria extends ModelBase
 {
     protected $table = 'categorias';
 
@@ -14,4 +14,6 @@ class Categoria extends Model
     {
         return ['estado' => 'boolean'];
     }
+    public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
+    public function productos(){ return $this->hasMany(Producto::class,'categoria_id'); }
 }

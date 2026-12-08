@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class EmpresaModulo extends Model
+class EmpresaModulo extends ModelBase
 {
     protected $table = 'empresa_modulo';
 
@@ -14,4 +14,6 @@ class EmpresaModulo extends Model
     {
         return ['habilitado' => 'boolean'];
     }
+    public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
+    public function modulo(){ return $this->belongsTo(Modulo::class,'modulo_id'); }
 }

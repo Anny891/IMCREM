@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Proveedor extends Model
+class Proveedor extends ModelBase
 {
     protected $table = 'proveedores';
 
@@ -14,4 +14,6 @@ class Proveedor extends Model
     {
         return ['estado' => 'boolean'];
     }
+    public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
+    public function compras(){ return $this->hasMany(Compra::class,'proveedor_id'); }
 }

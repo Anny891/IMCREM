@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Cliente extends Model
+class Cliente extends ModelBase
 {
     protected $table = 'clientes';
 
@@ -14,4 +14,7 @@ class Cliente extends Model
     {
         return ['estado' => 'boolean'];
     }
+    public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
+    public function ventas(){ return $this->hasMany(Venta::class,'cliente_id'); }
+    public function cotizaciones(){ return $this->hasMany(Cotizacion::class,'cliente_id'); }
 }
