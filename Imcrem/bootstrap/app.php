@@ -4,6 +4,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureCompanyActive;
+use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsureRole;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,7 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'account.active' => EnsureAccountActive::class,
+            'company.active' => EnsureCompanyActive::class,
+            'module.active' => EnsureModuleEnabled::class,
+            'permission' => EnsurePermission::class,
+            'role' => EnsureRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

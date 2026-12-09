@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "IMCREM - Autenticación",
+    "description": "Colección para probar login, identidad y cierre de sesión con Sanctum. No contiene secretos reales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "username", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+        "url": { "raw": "{{base_url}}/api/login", "host": [ "{{base_url}}" ], "path": [ "api", "login" ] }
+      },
+      "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 200) {", "  pm.collectionVariables.set('token', pm.response.json().access_token);", "}" ] } } ]
+    },
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+        "url": { "raw": "{{base_url}}/api/me", "host": [ "{{base_url}}" ], "path": [ "api", "me" ] }
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+        "url": { "raw": "{{base_url}}/api/logout", "host": [ "{{base_url}}" ], "path": [ "api", "logout" ] }
+      }
+    },
+    {
+      "name": "Me sin autenticación",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "{{base_url}}/api/me", "host": [ "{{base_url}}" ], "path": [ "api", "me" ] }
+      }
+    }
+  ]
+}
