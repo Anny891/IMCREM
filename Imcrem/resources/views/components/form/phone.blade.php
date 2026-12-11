@@ -1,0 +1,2 @@
+@props(['label', 'name', 'value' => '', 'required' => false])
+<label class="form-field" for="{{ $name }}"><span>{{ $label }} @if ($required)<b class="required-mark">*</b>@else <small>(opcional)</small>@endif</span><span class="phone-input"><b>+504</b><input id="{{ $name }}" name="{{ $name }}" inputmode="numeric" maxlength="8" pattern="\d{8}" value="{{ old($name, $value) }}" @required($required) placeholder="9999-9999" data-phone /></span><small class="field-hint">8 dígitos nacionales.</small>@error($name)<small class="field-error">{{ $message }}</small>@enderror</label>

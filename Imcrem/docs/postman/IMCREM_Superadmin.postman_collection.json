@@ -1,0 +1,30 @@
+{
+  "info": {"name": "IMCREM - Superadministración", "description": "Endpoints administrativos. Usa datos de prueba y no ejecuta operaciones automáticamente.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"base_url","value":"http://127.0.0.1:8000"},{"key":"token","value":""},{"key":"empresa_id","value":"1"},{"key":"usuario_id","value":"1"},{"key":"modulo_id","value":"1"},{"key":"bitacora_id","value":"1"}],
+  "auth": {"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},
+  "item": [
+    {"name":"Usuarios","item":[
+      {"name":"Listar y filtrar","request":{"method":"GET","url":"{{base_url}}/api/usuarios?q=ana&empresa_id={{empresa_id}}&rol=admin&estado=1&page=1"}},
+      {"name":"Detalle","request":{"method":"GET","url":"{{base_url}}/api/usuarios/{{usuario_id}}"}},
+      {"name":"Crear administrador","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"empresa_id\":{{empresa_id}},\"name\":\"Administrador de prueba\",\"username\":\"REEMPLAZAR_USUARIO\",\"email\":\"REEMPLAZAR_CORREO\",\"password\":\"REEMPLAZAR_CLAVE_SEGURA\",\"password_confirmation\":\"REEMPLAZAR_CLAVE_SEGURA\"}"},"url":"{{base_url}}/api/usuarios"}},
+      {"name":"Crear inválido","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"empresa_id\":999999,\"name\":\"\",\"password\":\"corta\"}"},"url":"{{base_url}}/api/usuarios"}},
+      {"name":"Actualizar","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Nombre actualizado\",\"username\":\"REEMPLAZAR_USUARIO\",\"email\":\"REEMPLAZAR_CORREO\"}"},"url":"{{base_url}}/api/usuarios/{{usuario_id}}"}},
+      {"name":"Desactivar","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"estado\":false}"},"url":"{{base_url}}/api/usuarios/{{usuario_id}}/estado"}},
+      {"name":"Activar","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"estado\":true}"},"url":"{{base_url}}/api/usuarios/{{usuario_id}}/estado"}},
+      {"name":"Restablecer contraseña","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"superadmin_password\":\"REEMPLAZAR_REAUTENTICACION\",\"password\":\"REEMPLAZAR_CLAVE_SEGURA\",\"password_confirmation\":\"REEMPLAZAR_CLAVE_SEGURA\"}"},"url":"{{base_url}}/api/usuarios/{{usuario_id}}/password"}},
+      {"name":"Papelera","request":{"method":"GET","url":"{{base_url}}/api/usuarios/papelera?page=1"}},
+      {"name":"Restaurar","request":{"method":"PATCH","url":"{{base_url}}/api/usuarios/{{usuario_id}}/restaurar"}},
+      {"name":"Eliminar lógicamente (manual)","request":{"method":"DELETE","description":"Ejecutar solo con un usuario de prueba inactivo.","url":"{{base_url}}/api/usuarios/{{usuario_id}}"}}
+    ]},
+    {"name":"Módulos","item":[
+      {"name":"Listar","request":{"method":"GET","url":"{{base_url}}/api/modulos?page=1"}},
+      {"name":"Detalle con permisos","request":{"method":"GET","url":"{{base_url}}/api/modulos/{{modulo_id}}"}},
+      {"name":"Actualizar información","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"nombre\":\"Nombre visible actualizado\",\"descripcion\":\"Descripción de prueba\"}"},"url":"{{base_url}}/api/modulos/{{modulo_id}}"}},
+      {"name":"Desactivar global (manual)","request":{"method":"PATCH","description":"Ejecutar solo con un módulo de prueba.","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"estado\":false}"},"url":"{{base_url}}/api/modulos/{{modulo_id}}/estado"}},
+      {"name":"Activar global","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"estado\":true}"},"url":"{{base_url}}/api/modulos/{{modulo_id}}/estado"}}
+    ]},
+    {"name":"Bitácora","item":[{"name":"Listar y filtrar","request":{"method":"GET","url":"{{base_url}}/api/bitacora?q=crear&user_id={{usuario_id}}&empresa_id={{empresa_id}}&modulo=usuarios&accion=crear&desde=2026-01-01&hasta=2026-12-31&page=1"}},{"name":"Detalle","request":{"method":"GET","url":"{{base_url}}/api/bitacora/{{bitacora_id}}"}}]},
+    {"name":"Configuración propia","item":[{"name":"Consultar perfil","request":{"method":"GET","url":"{{base_url}}/api/configuracion/perfil"}},{"name":"Actualizar perfil","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Mi nombre actualizado\",\"username\":\"REEMPLAZAR_USUARIO\",\"email\":\"REEMPLAZAR_CORREO\"}"},"url":"{{base_url}}/api/configuracion/perfil"}},{"name":"Cambiar contraseña propia","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"current_password\":\"REEMPLAZAR_CLAVE_ACTUAL\",\"password\":\"REEMPLAZAR_CLAVE_NUEVA\",\"password_confirmation\":\"REEMPLAZAR_CLAVE_NUEVA\"}"},"url":"{{base_url}}/api/configuracion/password"}}]},
+    {"name":"Seguridad","item":[{"name":"Sin autenticación (debe devolver 401)","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{base_url}}/api/empresas"}},{"name":"Datos inválidos (debe devolver 422)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"nombre\":\"\",\"rtn\":\"123\"}"},"url":"{{base_url}}/api/empresas"}}]}
+  ]
+}

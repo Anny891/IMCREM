@@ -30,7 +30,7 @@
 
         <article class="dashboard-panel" aria-labelledby="quick-title">
             <div class="panel-heading"><div><span class="eyebrow">Próximamente</span><h3 id="quick-title">Gestión de plataforma</h3></div></div>
-            <div class="quick-list"><span><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Registrar empresa <small>Pendiente</small></span><span><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Administrar usuarios <small>Pendiente</small></span><span><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Configurar módulos <small>Pendiente</small></span></div>
+            <div class="quick-list"><a href="{{ route('empresas.create') }}"><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Registrar empresa <small>Disponible</small></a><a href="{{ route('usuarios.index') }}"><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm5.5-7a4 4 0 0 1 0 7.7M17 14a4 4 0 0 1 4 4v2"/></svg></i>Administrar usuarios <small>Disponible</small></a><a href="{{ route('modulos.index') }}"><i class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i>Configurar módulos <small>Disponible</small></a></div>
         </article>
     </section>
 

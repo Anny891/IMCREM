@@ -1,0 +1,17 @@
+{
+  "info": {"name": "IMCREM - Empresas", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "base_url", "value": "http://127.0.0.1:8000"}, {"key": "token", "value": "REEMPLAZAR_CON_TOKEN_DE_PRUEBA"}, {"key": "empresa_id", "value": "1"}],
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+  "item": [
+    {"name": "Listar empresas", "request": {"method": "GET", "url": "{{base_url}}/api/empresas?q=comercio&estado=1"}},
+    {"name": "Detalle", "request": {"method": "GET", "url": "{{base_url}}/api/empresas/{{empresa_id}}"}},
+    {"name": "Registrar empresa válido", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"nombre\": \"Negocio de ejemplo\",\n  \"rubro\": \"Comercio\",\n  \"departamento\": \"Cortés\",\n  \"municipio\": \"Choloma\",\n  \"telefono\": \"99999999\",\n  \"admin_name\": \"Administrador de ejemplo\",\n  \"admin_username\": \"admin_ejemplo\",\n  \"admin_email\": \"admin.ejemplo@example.com\",\n  \"admin_password\": \"REEMPLAZAR_CON_12_CARACTERES\",\n  \"admin_password_confirmation\": \"REEMPLAZAR_CON_12_CARACTERES\",\n  \"modulos\": []\n}"}, "url": "{{base_url}}/api/empresas"}},
+    {"name": "Registro inválido", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"nombre\":\"\",\"rtn\":\"123\",\"admin_password\":\"corta\"}"}, "url": "{{base_url}}/api/empresas"}},
+    {"name": "Actualizar datos", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"rubro\":\"Servicios\",\"telefono\":\"99999999\"}"}, "url": "{{base_url}}/api/empresas/{{empresa_id}}"}},
+    {"name": "Actualizar módulos", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"modulos\": []}"}, "url": "{{base_url}}/api/empresas/{{empresa_id}}/modulos"}},
+    {"name": "Cambiar estado", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"estado\": false}"}, "url": "{{base_url}}/api/empresas/{{empresa_id}}/estado"}},
+    {"name": "Papelera", "request": {"method": "GET", "url": "{{base_url}}/api/empresas/papelera"}},
+    {"name": "Eliminar lógicamente", "request": {"method": "DELETE", "url": "{{base_url}}/api/empresas/{{empresa_id}}"}},
+    {"name": "Restaurar", "request": {"method": "PATCH", "url": "{{base_url}}/api/empresas/{{empresa_id}}/restaurar"}}
+  ]
+}

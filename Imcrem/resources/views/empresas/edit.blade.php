@@ -1,0 +1,4 @@
+<x-app-layout title="Editar empresa" :breadcrumbs="[['label' => 'Empresas', 'url' => route('empresas.index')], $empresa->nombre]">
+<div class="page-heading"><div><span class="eyebrow">Empresa #{{ $empresa->id }}</span><h2>Editar datos generales</h2><p>El slug y las relaciones de seguridad se mantienen estables.</p></div></div>@if ($errors->any())<div class="alert alert--error">{{ $errors->first() }}</div>@endif
+<form method="POST" action="{{ route('empresas.update', $empresa) }}" class="dashboard-panel form-panel">@csrf @method('PUT')<div class="form-grid">@include('empresas._company-fields')</div><div class="wizard-actions"><a class="button button--ghost" href="{{ route('empresas.show', $empresa) }}">Cancelar</a><button class="button button--primary">Guardar cambios</button></div></form>
+</x-app-layout>

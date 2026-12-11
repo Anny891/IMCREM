@@ -11,6 +11,7 @@
         <link rel="stylesheet" href="{{ asset('css/imcrem.css') }}">
         <script src="{{ asset('js/imcrem.js') }}" defer></script>
     @endif
+    <script src="{{ asset('js/empresa-form.js') }}" defer></script>
 </head>
 <body class="app-body">
     <div class="app-frame">

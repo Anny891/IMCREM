@@ -1,0 +1,9 @@
+<x-app-layout title="Editar administrador" :breadcrumbs="[['label' => 'Usuarios', 'url' => route('usuarios.index')], 'Editar']">
+    <div class="page-heading"><div><span class="eyebrow">Administrador empresarial</span><h2>Editar administrador</h2><p>La empresa y el rol se conservan por seguridad e historial.</p></div><a class="button button--ghost" href="{{ route('usuarios.index') }}">← Volver</a></div>
+    @if ($errors->any())<div class="alert alert--error">{{ $errors->first() }}</div>@endif
+    <form method="POST" action="{{ route('usuarios.update', $usuario) }}" class="dashboard-panel form-panel">@csrf @method('PUT')<div class="user-context"><span class="avatar">{{ strtoupper(substr($usuario->name, 0, 1)) }}</span><div><strong>{{ $usuario->empresa?->nombre }}</strong><small>Rol: Administrador empresarial</small></div></div>
+        @include('usuarios._form')
+        <div class="wizard-actions"><a class="button button--ghost" href="{{ route('usuarios.index') }}">Cancelar</a><button class="button button--primary">Guardar cambios</button></div>
+    </form>
+    <section class="dashboard-panel danger-panel"><h3>Restablecer contraseña</h3><p>Requiere la contraseña actual del superadministrador y revoca todas las sesiones anteriores.</p><form method="POST" action="{{ route('usuarios.reset', $usuario) }}">@csrf<div class="form-grid"><x-form.field label="Tu contraseña de superadministrador" name="superadmin_password" type="password" required autocomplete="current-password" /><x-form.field label="Nueva contraseña" name="password" type="password" required minlength="12" autocomplete="new-password" /></div><x-form.field label="Confirmar nueva contraseña" name="password_confirmation" type="password" required minlength="12" autocomplete="new-password" /><button class="button button--danger">Restablecer contraseña</button></form></section>
+</x-app-layout>
