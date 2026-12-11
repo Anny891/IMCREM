@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\ModuloController;
 use App\Http\Controllers\Web\BitacoraController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\BusinessController;
+use App\Http\Controllers\Web\EmpleadoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -65,5 +66,11 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
     Route::middleware('role:admin')->prefix('empresa/configuracion')->name('empresa.')->group(function (): void {
         Route::get('/', [BusinessController::class, 'edit'])->name('configuracion');
         Route::put('/', [BusinessController::class, 'update'])->name('configuracion.update');
+    });
+
+    Route::middleware('role:admin')->prefix('empleados')->name('empleados.')->group(function (): void {
+        Route::get('/papelera', [EmpleadoController::class, 'trash'])->name('trash');
+        Route::get('/', [EmpleadoController::class, 'index'])->name('index'); Route::get('/crear', [EmpleadoController::class, 'create'])->name('create'); Route::post('/', [EmpleadoController::class, 'store'])->name('store');
+        Route::get('/{empleado}', [EmpleadoController::class, 'show'])->name('show'); Route::get('/{empleado}/editar', [EmpleadoController::class, 'edit'])->name('edit'); Route::put('/{empleado}', [EmpleadoController::class, 'update'])->name('update'); Route::patch('/{empleado}/estado', [EmpleadoController::class, 'state'])->name('state'); Route::delete('/{empleado}', [EmpleadoController::class, 'destroy'])->name('destroy'); Route::patch('/{empleado}/restaurar', [EmpleadoController::class, 'restore'])->name('restore'); Route::post('/{empleado}/cuenta', [EmpleadoController::class, 'account'])->name('account'); Route::patch('/{empleado}/cuenta/estado', [EmpleadoController::class, 'accountState'])->name('account.state'); Route::post('/{empleado}/cuenta/password', [EmpleadoController::class, 'resetPassword'])->name('account.password'); Route::put('/{empleado}/permisos', [EmpleadoController::class, 'permissions'])->name('permissions');
     });
 });

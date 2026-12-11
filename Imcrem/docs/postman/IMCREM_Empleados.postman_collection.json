@@ -1,0 +1,18 @@
+{
+  "info": { "name": "IMCREM - Empleados y permisos", "description": "Solicitudes del módulo empresarial. Usa marcadores y no contiene secretos reales ni tokens activos.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "base_url", "value": "http://127.0.0.1:8000" }, { "key": "token", "value": "" }, { "key": "empleado_id", "value": "1" }],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    { "name": "Listar y filtrar", "request": { "method": "GET", "url": "{{base_url}}/api/empleados?q=ana&estado=1&cargo=Vendedor&frecuencia_pago=mensual&cuenta=0&page=1" } },
+    { "name": "Crear empleado", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dni\":\"REEMPLAZAR_DNI_13\",\"nombre\":\"Empleado de prueba\",\"telefono\":\"99999999\",\"email\":\"empleado@example.test\",\"cargo\":\"Vendedor\",\"fecha_contratacion\":\"2026-01-10\",\"salario_base\":12000,\"frecuencia_pago\":\"mensual\",\"crear_cuenta\":false}" }, "url": "{{base_url}}/api/empleados" } },
+    { "name": "Detalle", "request": { "method": "GET", "url": "{{base_url}}/api/empleados/{{empleado_id}}" } },
+    { "name": "Actualizar datos", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Nombre actualizado\",\"dni\":\"REEMPLAZAR_DNI_13\",\"telefono\":\"99999999\",\"cargo\":\"Vendedor\",\"fecha_contratacion\":\"2026-01-10\",\"salario_base\":12000,\"frecuencia_pago\":\"mensual\"}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}" } },
+    { "name": "Crear cuenta", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"username\":\"REEMPLAZAR_USUARIO\",\"email\":\"empleado@example.test\",\"password\":\"REEMPLAZAR_CLAVE_SEGURA\",\"password_confirmation\":\"REEMPLAZAR_CLAVE_SEGURA\"}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}/cuenta" } },
+    { "name": "Consultar permisos", "request": { "method": "GET", "url": "{{base_url}}/api/empleados/{{empleado_id}}/permisos" } },
+    { "name": "Actualizar permisos", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"decisiones\":{\"1\":\"permitir\",\"2\":\"denegar\",\"3\":\"default\"}}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}/permisos" } },
+    { "name": "Cambiar estado laboral", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"estado\":false}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}/estado" } },
+    { "name": "Cambiar estado de cuenta", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"estado\":false}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}/cuenta/estado" } },
+    { "name": "Restablecer contraseña", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"password\":\"REEMPLAZAR_CLAVE_NUEVA\",\"password_confirmation\":\"REEMPLAZAR_CLAVE_NUEVA\"}" }, "url": "{{base_url}}/api/empleados/{{empleado_id}}/cuenta/password" } },
+    { "name": "Sin autenticación", "request": { "method": "GET", "auth": { "type": "noauth" }, "url": "{{base_url}}/api/empleados" } }
+  ]
+}

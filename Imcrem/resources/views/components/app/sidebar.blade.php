@@ -38,9 +38,11 @@
                 @if ($items)
                     <span class="nav-section-label">{{ $group }}</span>
                     @foreach ($items as $item)
-                        <span class="nav-link nav-link--disabled" aria-disabled="true" title="Disponible próximamente">
-                            <x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span><small>Próximamente</small>
-                        </span>
+                        @if ($item['route'])
+                            <a class="nav-link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}" href="{{ route($item['route']) }}"><x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span></a>
+                        @else
+                            <span class="nav-link nav-link--disabled" aria-disabled="true" title="Disponible próximamente"><x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span><small>Próximamente</small></span>
+                        @endif
                     @endforeach
                 @endif
             @endforeach
