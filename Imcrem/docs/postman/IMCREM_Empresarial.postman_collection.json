@@ -1,0 +1,47 @@
+{
+  "info": {
+    "name": "IMCREM - Panel empresarial",
+    "description": "Solicitudes del panel empresarial. Variables y credenciales son marcadores de prueba, no secretos reales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Panel",
+      "item": [
+        { "name": "Dashboard empresarial", "request": { "method": "GET", "url": "{{base_url}}/api/empresa/dashboard" } },
+        { "name": "Dashboard sin autenticación", "request": { "method": "GET", "auth": { "type": "noauth" }, "url": "{{base_url}}/api/empresa/dashboard" } }
+      ]
+    },
+    {
+      "name": "Configuración del negocio",
+      "item": [
+        { "name": "Consultar configuración", "request": { "method": "GET", "url": "{{base_url}}/api/empresa/configuracion" } },
+        {
+          "name": "Actualizar datos del negocio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "nombre", "value": "Nombre comercial de prueba", "type": "text" },
+              { "key": "razon_social", "value": "Razón social de prueba", "type": "text" },
+              { "key": "rtn", "value": "REEMPLAZAR_RTN", "type": "text" },
+              { "key": "direccion", "value": "Dirección de prueba", "type": "text" },
+              { "key": "telefono", "value": "REEMPLAZAR_TELEFONO", "type": "text" },
+              { "key": "whatsapp", "value": "REEMPLAZAR_WHATSAPP", "type": "text" },
+              { "key": "email", "value": "REEMPLAZAR_CORREO", "type": "text" }
+            ] },
+            "url": "{{base_url}}/api/empresa/configuracion"
+          }
+        }
+      ]
+    }
+  ]
+}

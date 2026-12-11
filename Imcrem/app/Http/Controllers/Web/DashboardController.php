@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Queries\SuperadminDashboardQuery;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $usuario = $request->user();
+        if ($usuario->rol === 'superadmin') { return redirect()->route('dashboard.superadmin'); }
+        if ($usuario->rol === 'admin') { return redirect()->route('dashboard.business'); }
+        if ($usuario->rol === 'empleado') { return redirect()->route('dashboard.operations'); }
         $area = match ($usuario->rol) {
             'superadmin' => 'superadministración',
             'admin' => 'gestión empresarial',

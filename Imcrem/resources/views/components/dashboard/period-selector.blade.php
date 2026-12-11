@@ -1,0 +1,2 @@
+@props(['disabled' => true])
+<label class="period-selector"><span>Período</span><select @disabled($disabled) aria-label="Período empresarial"><option>Este mes</option><option>Hoy</option><option>Esta semana</option><option>Esta quincena</option><option>Este año</option><option>Rango personalizado</option></select>@if ($disabled)<small>Disponible cuando existan indicadores por período.</small>@endif</label>

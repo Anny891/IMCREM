@@ -24,6 +24,13 @@ Los componentes Blade reutilizables están en `resources/views/components`: layo
 - Bitácora usa un historial cronológico agrupado por fecha: verde para altas/restauraciones, azul para actualizaciones, amarillo para seguridad y rojo para desactivaciones/eliminaciones.
 - Los filtros de catálogos reutilizan `x-form.search-select` y las consultas conservan la paginación del servidor.
 
+## Panel empresarial
+
+- El layout autenticado conserva la marca IMCREM y agrega identidad de la empresa mediante logotipo o iniciales.
+- La navegación empresarial se calcula desde módulos asignados y `PermisoService`; las capacidades no implementadas se muestran como próximas únicamente si el usuario está autorizado.
+- Los dashboards no presentan cifras ficticias: solo muestran conteos de entidades disponibles y autorizadas.
+- La configuración empresarial reutiliza los selectores de departamentos, municipios y rubros, y el selector de período permanece deshabilitado hasta conectarse a indicadores reales.
+
 ## Responsive
 
 La interfaz debe probarse en 1920, 1440, 1366, 1024, 768 y 390 px. En 1366 × 768 se prioriza reducir el espacio vertical del encabezado y del stepper sin ocultar información.

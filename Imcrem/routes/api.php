@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\ModuloController;
 use App\Http\Controllers\Api\BitacoraController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\BusinessController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -14,6 +15,13 @@ Route::post('/login', [TokenController::class, 'store'])
 
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'throttle:api'])->group(function (): void {
     Route::get('/me', [TokenController::class, 'me'])->name('api.me');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->group(function (): void {
+    Route::get('/empresa/dashboard', [BusinessController::class, 'dashboard'])->name('api.business.dashboard');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin', 'throttle:api'])->prefix('empresa/configuracion')->name('api.business.configuration.')->group(function (): void {
+    Route::get('/', [BusinessController::class, 'show'])->name('show');
+    Route::post('/', [BusinessController::class, 'update'])->name('update');
 });
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'throttle:api'])->prefix('configuracion')->name('api.configuracion.')->group(function (): void { Route::get('/perfil', [ProfileController::class, 'show'])->name('profile.show'); Route::put('/perfil', [ProfileController::class, 'update'])->name('profile.update'); Route::put('/password', [ProfileController::class, 'password'])->name('password'); });
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:superadmin', 'throttle:api'])->prefix('bitacora')->name('api.bitacora.')->group(function (): void { Route::get('/', [BitacoraController::class, 'index'])->name('index'); Route::get('/{bitacora}', [BitacoraController::class, 'show'])->name('show'); });

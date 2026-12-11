@@ -1,7 +1,65 @@
-@props(['usuario'])
-@php($superadmin = $usuario->rol === 'superadmin')
-<aside class="app-sidebar" data-sidebar aria-label="Navegación principal"><div class="sidebar-head"><a class="sidebar-brand" href="{{ route('dashboard') }}" aria-label="IMCREM, inicio"><span class="brand-mark brand-mark--sidebar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 17 17 6M9 6h8v8"/></svg></span><span>IMCREM</span></a><span class="sidebar-caption">{{ ucfirst($usuario->rol) }}</span></div>
-<nav class="sidebar-nav"><span class="nav-section-label">Plataforma</span><a class="nav-link {{ request()->routeIs('dashboard.superadmin', 'dashboard') ? 'is-active' : '' }}" href="{{ route($superadmin ? 'dashboard.superadmin' : 'dashboard') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 13 8-8 8 8M6 11v8h5v-5h2v5h5v-8"/></svg><span>Inicio</span></a><span class="nav-section-label">Administración</span>
-@foreach ([['Empresas', 'building', 'empresas.index', true], ['Usuarios', 'users', 'usuarios.index', true], ['Módulos', 'grid', 'modulos.index', true], ['Bitácora', 'history', 'bitacora.index', true], ['Configuración', 'settings', 'configuracion.index', false]] as [$label, $icon, $route, $platformOnly])
-    @if (! $platformOnly || $superadmin)<a class="nav-link {{ request()->routeIs($route) ? 'is-active' : '' }}" href="{{ route($route) }}"><svg aria-hidden="true" viewBox="0 0 24 24">@if ($icon === 'building')<path d="M4 20h16M6 20V5l6-2 6 2v15M9 8h1m4 0h1M9 12h1m4 0h1M9 16h1m4 0h1"/>@elseif ($icon === 'users')<path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm5.5-7a4 4 0 0 1 0 7.7M17 14a4 4 0 0 1 4 4v2"/>@elseif ($icon === 'grid')<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>@elseif ($icon === 'history')<path d="M4 12a8 8 0 1 0 2-5.3M4 5v5h5M12 7v5l3 2"/>@else<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/>@endif</svg><span>{{ $label }}</span></a>@endif
-@endforeach</nav><div class="sidebar-foot"><div class="sidebar-user"><span class="avatar avatar--sidebar">{{ strtoupper(substr($usuario->name, 0, 1)) }}</span><span><strong>{{ $usuario->name }}</strong><small>{{ $usuario->username }}</small></span></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="nav-link nav-link--logout" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M9 12h9"/></svg><span>Cerrar sesión</span></button></form></div></aside>
+@props(['usuario', 'empresa' => null])
+@php($navigation = app(\App\Services\BusinessNavigationService::class)->for($usuario))
+@php($initials = collect(preg_split('/\s+/', trim($empresa?->nombre ?? 'IMCREM')))->filter()->take(2)->map(fn ($word) => mb_substr($word, 0, 1))->implode(''))
+
+<aside class="app-sidebar" data-sidebar aria-label="Navegación principal">
+    <div class="sidebar-head">
+        <a class="sidebar-brand" href="{{ route('dashboard') }}" aria-label="IMCREM, inicio">
+            <span class="brand-mark brand-mark--sidebar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 17 17 6M9 6h8v8"/></svg></span>
+            <span>IMCREM</span>
+        </a>
+        <span class="sidebar-caption">{{ ucfirst($usuario->rol) }}</span>
+        @if ($empresa)
+            <div class="sidebar-company">
+                @if ($empresa->logo)
+                    <img src="{{ asset('storage/'.$empresa->logo) }}" alt="Logotipo de {{ $empresa->nombre }}">
+                @else
+                    <span class="avatar avatar--company">{{ strtoupper($initials) }}</span>
+                @endif
+                <span><strong>{{ $empresa->nombre }}</strong><small>{{ $usuario->rol === 'admin' ? 'Administración empresarial' : 'Panel operativo' }}</small></span>
+            </div>
+        @endif
+    </div>
+
+    <nav class="sidebar-nav">
+        <span class="nav-section-label">Plataforma</span>
+        <a class="nav-link {{ request()->routeIs('dashboard.superadmin', 'dashboard', 'dashboard.business', 'dashboard.operations') ? 'is-active' : '' }}" href="{{ route($usuario->rol === 'superadmin' ? 'dashboard.superadmin' : ($usuario->rol === 'admin' ? 'dashboard.business' : 'dashboard.operations')) }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 13 8-8 8 8M6 11v8h5v-5h2v5h5v-8"/></svg><span>Inicio</span>
+        </a>
+        @if (isset($navigation['platform']))
+            <span class="nav-section-label">Administración</span>
+            @foreach ($navigation['platform'] as $item)
+                <a class="nav-link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}" href="{{ route($item['route']) }}">
+                    <x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        @else
+            @foreach ($navigation['business'] as $group => $items)
+                @if ($items)
+                    <span class="nav-section-label">{{ $group }}</span>
+                    @foreach ($items as $item)
+                        <span class="nav-link nav-link--disabled" aria-disabled="true" title="Disponible próximamente">
+                            <x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span><small>Próximamente</small>
+                        </span>
+                    @endforeach
+                @endif
+            @endforeach
+            <span class="nav-section-label">Preferencias</span>
+            @foreach ($navigation['preferences'] as $item)
+                @if ($item['allowed'])
+                    <a class="nav-link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}" href="{{ route($item['route']) }}">
+                        <x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span>
+                    </a>
+                @endif
+            @endforeach
+        @endif
+    </nav>
+
+    <div class="sidebar-foot">
+        <div class="sidebar-user"><span class="avatar avatar--sidebar">{{ strtoupper(substr($usuario->name, 0, 1)) }}</span><span><strong>{{ $usuario->name }}</strong><small>{{ $usuario->username }} · {{ ucfirst($usuario->rol) }}</small></span></div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="nav-link nav-link--logout" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M9 12h9"/></svg><span>Cerrar sesión</span></button>
+        </form>
+    </div>
+</aside>

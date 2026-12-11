@@ -94,7 +94,7 @@ class SuperadminManagementTest extends TestCase
         $this->actingAs($admin)->get(route('empresas.index'))->assertForbidden();
         $empleado = User::factory()->create(['rol' => 'empleado', 'empresa_id' => $this->empresa->id, 'estado' => true]);
         $employeeView = $this->actingAs($empleado)->get(route('dashboard.operations'));
-        $employeeView->assertSee('Configuración')->assertDontSee('href="'.route('empresas.index').'"', false)->assertDontSee('href="'.route('usuarios.index').'"', false);
+        $employeeView->assertSee('Mi perfil')->assertDontSee('href="'.route('empresas.index').'"', false)->assertDontSee('href="'.route('usuarios.index').'"', false);
         $this->actingAs($empleado)->get(route('modulos.index'))->assertForbidden();
     }
 

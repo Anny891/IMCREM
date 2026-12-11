@@ -15,9 +15,10 @@
 </head>
 <body class="app-body">
     <div class="app-frame">
-        <x-app.sidebar :usuario="$usuario" />
+        @php($empresaContext = request()->attributes->get('current_company'))
+        <x-app.sidebar :usuario="$usuario" :empresa="$empresaContext" />
         <div class="app-content" data-app-content>
-            <x-app.navbar :usuario="$usuario" :title="$title ?? 'Panel principal'" />
+            <x-app.navbar :usuario="$usuario" :empresa="$empresaContext" :title="$title ?? 'Panel principal'" />
             <main class="app-main" id="main-content" tabindex="-1">
                 <x-app.breadcrumbs :items="$breadcrumbs ?? []" />
                 @if (session('status'))

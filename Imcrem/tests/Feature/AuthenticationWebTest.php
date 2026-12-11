@@ -95,7 +95,7 @@ class AuthenticationWebTest extends TestCase
     public function test_cuenta_y_empresa_desactivadas_se_revisan_en_solicitudes_siguientes(): void
     {
         $empleado = $this->usuario('empleado', $this->empresa->id);
-        $this->actingAs($empleado)->get(route('dashboard'))->assertOk();
+        $this->actingAs($empleado)->get(route('dashboard'))->assertRedirect(route('dashboard.operations'));
 
         $empleado->estado = false;
         $empleado->save();
