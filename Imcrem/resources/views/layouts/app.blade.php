@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{{ asset('css/pos.css') }}">
     <link rel="stylesheet" href="{{ asset('css/caja.css') }}">
     <link rel="stylesheet" href="{{ asset('css/business-config.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cotizaciones.css') }}">
     <script src="{{ asset('js/caja.js') }}" defer></script>
 </head>
 <body class="app-body">

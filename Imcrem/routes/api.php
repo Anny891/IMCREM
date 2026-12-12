@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\InventarioController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\VentaController;
 use App\Http\Controllers\Api\CajaController;
+use App\Http\Controllers\Api\CotizacionController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -60,6 +61,9 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
     Route::post('/', [VentaController::class, 'store'])->name('store');
     Route::get('/{venta}', [VentaController::class, 'show'])->whereNumber('venta')->name('show');
     Route::post('/{venta}/anular', [VentaController::class, 'cancel'])->whereNumber('venta')->name('cancel');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('cotizaciones')->name('api.cotizaciones.')->group(function (): void {
+ Route::get('/',[CotizacionController::class,'index'])->name('index');Route::post('/',[CotizacionController::class,'store'])->name('store');Route::get('/{cotizacion}',[CotizacionController::class,'show'])->whereNumber('cotizacion')->name('show');Route::put('/{cotizacion}',[CotizacionController::class,'update'])->whereNumber('cotizacion')->name('update');Route::post('/{cotizacion}/cancelar',[CotizacionController::class,'cancel'])->whereNumber('cotizacion')->name('cancel');Route::post('/{cotizacion}/convertir',[CotizacionController::class,'convert'])->whereNumber('cotizacion')->name('convert');
 });
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('caja')->name('api.caja.')->group(function (): void {
  Route::get('/',[CajaController::class,'show'])->name('show');Route::get('/historial',[CajaController::class,'history'])->name('history');Route::post('/abrir',[CajaController::class,'open'])->name('open');Route::post('/movimientos',[CajaController::class,'movement'])->name('movement');Route::post('/cerrar',[CajaController::class,'close'])->name('close');Route::get('/{caja}',[CajaController::class,'detail'])->whereNumber('caja')->name('detail');

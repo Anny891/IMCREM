@@ -1,0 +1,12 @@
+{
+  "info": {"name": "IMCREM Cotizaciones", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "base_url", "value": "http://127.0.0.1:8000/api"}, {"key": "token", "value": ""}, {"key": "cotizacion_id", "value": "1"}],
+  "item": [
+    {"name": "Listar", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{base_url}}/cotizaciones?q=&estado=&page=1"}},
+    {"name": "Registrar", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"nombre_cliente\": \"Cliente ocasional\",\n  \"fecha_vencimiento\": \"2030-12-31\",\n  \"detalles\": [{\"producto_id\": 1, \"cantidad\": 2}]\n}"}, "url": "{{base_url}}/cotizaciones"}},
+    {"name": "Consultar", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{base_url}}/cotizaciones/{{cotizacion_id}}"}},
+    {"name": "Editar", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"nombre_cliente\": \"Cliente actualizado\",\n  \"fecha_vencimiento\": \"2030-12-31\",\n  \"detalles\": [{\"producto_id\": 1, \"cantidad\": 1}]\n}"}, "url": "{{base_url}}/cotizaciones/{{cotizacion_id}}"}},
+    {"name": "Cancelar", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{base_url}}/cotizaciones/{{cotizacion_id}}/cancelar"}},
+    {"name": "Convertir en venta", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"metodo_pago\": \"transferencia\"\n}"}, "url": "{{base_url}}/cotizaciones/{{cotizacion_id}}/convertir"}}
+  ]
+}

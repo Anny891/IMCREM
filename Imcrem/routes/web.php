@@ -13,6 +13,8 @@ use App\Http\Controllers\Web\InventarioController;
 use App\Http\Controllers\Web\ClienteController;
 use App\Http\Controllers\Web\VentaController;
 use App\Http\Controllers\Web\CajaController;
+use App\Http\Controllers\Web\CotizacionController;
+use App\Http\Controllers\Web\PublicCotizacionController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -27,6 +29,9 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [SessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::get('/cotizacion/{token}', [PublicCotizacionController::class, 'show'])->middleware('throttle:public')->name('cotizaciones.public');
+Route::post('/cotizacion/{token}/respuesta', [PublicCotizacionController::class, 'respond'])->middleware(['throttle:public'])->name('cotizaciones.public.respond');
 
 Route::middleware(['auth', 'account.active', 'company.active'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -89,6 +94,17 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
         Route::get('/{venta}', [VentaController::class, 'show'])->whereNumber('venta')->name('show');
         Route::get('/{venta}/imprimir', [VentaController::class, 'print'])->whereNumber('venta')->name('print');
         Route::post('/{venta}/anular', [VentaController::class, 'cancel'])->whereNumber('venta')->name('cancel');
+    });
+    Route::middleware('role:admin,empleado')->prefix('cotizaciones')->name('cotizaciones.')->group(function (): void {
+        Route::get('/', [CotizacionController::class, 'index'])->name('index');
+        Route::get('/crear', [CotizacionController::class, 'create'])->name('create');
+        Route::post('/', [CotizacionController::class, 'store'])->name('store');
+        Route::get('/{cotizacion}/editar', [CotizacionController::class, 'edit'])->whereNumber('cotizacion')->name('edit');
+        Route::get('/{cotizacion}/imprimir', [CotizacionController::class, 'print'])->whereNumber('cotizacion')->name('print');
+        Route::put('/{cotizacion}', [CotizacionController::class, 'update'])->whereNumber('cotizacion')->name('update');
+        Route::get('/{cotizacion}', [CotizacionController::class, 'show'])->whereNumber('cotizacion')->name('show');
+        Route::post('/{cotizacion}/cancelar', [CotizacionController::class, 'cancel'])->whereNumber('cotizacion')->name('cancel');
+        Route::post('/{cotizacion}/convertir', [CotizacionController::class, 'convert'])->whereNumber('cotizacion')->name('convert');
     });
     Route::middleware('role:admin,empleado')->prefix('caja')->name('caja.')->group(function (): void {
         Route::get('/', [CajaController::class, 'index'])->name('index');

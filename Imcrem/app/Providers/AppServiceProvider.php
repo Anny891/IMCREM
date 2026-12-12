@@ -36,5 +36,6 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(60)->by((string) $key);
         });
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
     }
 }
