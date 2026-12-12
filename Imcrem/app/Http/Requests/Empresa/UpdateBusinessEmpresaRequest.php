@@ -18,6 +18,7 @@ class UpdateBusinessEmpresaRequest extends \Illuminate\Foundation\Http\FormReque
         return array_merge($this->companyRules(), [
             'logo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', new Dimensions(['max_width' => 2400, 'max_height' => 2400])],
             'logo_remove' => ['nullable', 'boolean'],
+            'control_caja' => ['nullable', 'boolean'],
         ]);
     }
 }

@@ -1,0 +1,20 @@
+<?php
+namespace App\Http\Controllers\Web;
+use App\Http\Controllers\Controller;
+use App\Models\Caja;
+use App\Services\{CajaService,PermisoService};
+use Illuminate\Http\{RedirectResponse,Request};
+use Illuminate\View\View;
+use LogicException;
+class CajaController extends Controller
+{
+ public function __construct(private readonly PermisoService $permissions){}
+ public function index(Request $r,CajaService $s): View {$this->allow($r,'ventas_caja_cotizaciones.consultar_caja');$box=null;$error=null;if(!$r->user()->empresa?->control_caja)$error='El control de caja está desactivado para esta empresa.';else try{$box=$s->open($r->user());}catch(LogicException $e){}$movements=$box?->movimientos()->with('usuario')->latest('id')->paginate(10,['*'],'movimientos')->withQueryString();$stats=$box?->movimientos()->selectRaw("tipo, SUM(monto) total")->groupBy('tipo')->pluck('total','tipo')??collect();$cash=$box?->ventas()->where('estado','confirmada')->where('metodo_pago','efectivo')->sum('total')??0;$payments=$box?->ventas()->where('estado','confirmada')->selectRaw('metodo_pago, SUM(total) total')->groupBy('metodo_pago')->pluck('total','metodo_pago')??collect();return view('caja.index',compact('box','error','movements','stats','cash','payments','s'));}
+ public function open(Request $r,CajaService $s): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.abrir_caja');$r->validate(['efectivo_inicial'=>'required|numeric|min:0']);try{$s->abrir($r->user(),(float)$r->efectivo_inicial);return back()->with('status','Caja abierta correctamente.');}catch(LogicException $e){return back()->withErrors(['form'=>$e->getMessage()]);}}
+ public function movement(Request $r,CajaService $s): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.registrar_movimientos_caja');$r->validate(['tipo'=>'required|in:entrada,salida','concepto'=>'required|string|max:150','monto'=>'required|numeric|gt:0']);try{$s->movimiento($r->user(),$r->tipo,$r->concepto,(float)$r->monto);return back()->with('status','Movimiento registrado correctamente.');}catch(LogicException $e){return back()->withErrors(['form'=>$e->getMessage()]);}}
+ public function close(Request $r,CajaService $s): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.cerrar_caja');$r->validate(['efectivo_contado'=>'required|numeric|min:0','observaciones'=>'nullable|string|max:1000']);try{$box=$s->cerrar($r->user(),(float)$r->efectivo_contado,$r->observaciones);return redirect()->route('caja.show',$box->id)->with('status','Caja cerrada correctamente.');}catch(LogicException $e){return back()->withInput()->withErrors(['form'=>$e->getMessage()]);}}
+ public function history(Request $r): View {$this->allow($r,'ventas_caja_cotizaciones.consultar_caja');$boxes=Caja::where('empresa_id',$r->user()->empresa_id)->with(['usuarioApertura','usuarioCierre'])->when($r->estado,fn($q,$v)=>$q->where('estado',$v))->when($r->desde,fn($q,$v)=>$q->whereDate('fecha_apertura','>=',$v))->when($r->hasta,fn($q,$v)=>$q->whereDate('fecha_apertura','<=',$v))->latest('id')->paginate(10)->withQueryString();return view('caja.history',compact('boxes'));}
+ public function show(Request $r,int $caja,CajaService $s): View {$this->allow($r,'ventas_caja_cotizaciones.consultar_caja');$box=Caja::where('empresa_id',$r->user()->empresa_id)->with(['usuarioApertura','usuarioCierre'])->findOrFail($caja);$movements=$box->movimientos()->with('usuario')->latest('id')->paginate(10)->withQueryString();$expected=$box->estado==='abierta'?$s->expected($box):$box->efectivo_esperado;return view('caja.show',compact('box','movements','expected'));}
+ public function print(Request $r,int $caja): View {$this->allow($r,'ventas_caja_cotizaciones.consultar_caja');$box=Caja::where('empresa_id',$r->user()->empresa_id)->with(['empresa','usuarioApertura','usuarioCierre','movimientos.usuario'])->findOrFail($caja);return view('caja.print',compact('box'));}
+ private function allow(Request $r,string $permission): void {abort_unless($this->permissions->tienePermiso($r->user(),$permission),403);}
+}

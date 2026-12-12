@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\EmpleadoController;
 use App\Http\Controllers\Api\InventarioController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\VentaController;
+use App\Http\Controllers\Api\CajaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -59,6 +60,9 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
     Route::post('/', [VentaController::class, 'store'])->name('store');
     Route::get('/{venta}', [VentaController::class, 'show'])->whereNumber('venta')->name('show');
     Route::post('/{venta}/anular', [VentaController::class, 'cancel'])->whereNumber('venta')->name('cancel');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('caja')->name('api.caja.')->group(function (): void {
+ Route::get('/',[CajaController::class,'show'])->name('show');Route::get('/historial',[CajaController::class,'history'])->name('history');Route::post('/abrir',[CajaController::class,'open'])->name('open');Route::post('/movimientos',[CajaController::class,'movement'])->name('movement');Route::post('/cerrar',[CajaController::class,'close'])->name('close');Route::get('/{caja}',[CajaController::class,'detail'])->whereNumber('caja')->name('detail');
 });
 
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('inventario')->name('api.inventario.')->group(function (): void {

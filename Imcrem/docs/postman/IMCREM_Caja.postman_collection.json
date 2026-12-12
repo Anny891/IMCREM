@@ -1,0 +1,13 @@
+{
+  "info": {"name":"IMCREM - Caja","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"base_url","value":"http://127.0.0.1:8000/api"},{"key":"token","value":""},{"key":"caja_id","value":"1"}],
+  "item": [
+    {"name":"Consultar caja abierta","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/caja","host":["{{base_url}}"],"path":["caja"]}}},
+    {"name":"Historial de cajas","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/caja/historial?estado=cerrada","host":["{{base_url}}"],"path":["caja","historial"],"query":[{"key":"estado","value":"cerrada"}]}}},
+    {"name":"Detalle y movimientos","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/caja/{{caja_id}}","host":["{{base_url}}"],"path":["caja","{{caja_id}}"]}}},
+    {"name":"Abrir caja","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"efectivo_inicial\": 500\n}"},"url":{"raw":"{{base_url}}/caja/abrir","host":["{{base_url}}"],"path":["caja","abrir"]}}},
+    {"name":"Registrar entrada","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"tipo\": \"entrada\",\n  \"concepto\": \"Fondo adicional\",\n  \"monto\": 100\n}"},"url":{"raw":"{{base_url}}/caja/movimientos","host":["{{base_url}}"],"path":["caja","movimientos"]}}},
+    {"name":"Registrar salida","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"tipo\": \"salida\",\n  \"concepto\": \"Retiro autorizado\",\n  \"monto\": 50\n}"},"url":{"raw":"{{base_url}}/caja/movimientos","host":["{{base_url}}"],"path":["caja","movimientos"]}}},
+    {"name":"Cerrar caja","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"efectivo_contado\": 550,\n  \"observaciones\": \"\"\n}"},"url":{"raw":"{{base_url}}/caja/cerrar","host":["{{base_url}}"],"path":["caja","cerrar"]}}}
+  ]
+}

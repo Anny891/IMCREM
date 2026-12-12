@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\EmpleadoController;
 use App\Http\Controllers\Web\InventarioController;
 use App\Http\Controllers\Web\ClienteController;
 use App\Http\Controllers\Web\VentaController;
+use App\Http\Controllers\Web\CajaController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -88,6 +89,15 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
         Route::get('/{venta}', [VentaController::class, 'show'])->whereNumber('venta')->name('show');
         Route::get('/{venta}/imprimir', [VentaController::class, 'print'])->whereNumber('venta')->name('print');
         Route::post('/{venta}/anular', [VentaController::class, 'cancel'])->whereNumber('venta')->name('cancel');
+    });
+    Route::middleware('role:admin,empleado')->prefix('caja')->name('caja.')->group(function (): void {
+        Route::get('/', [CajaController::class, 'index'])->name('index');
+        Route::get('/historial', [CajaController::class, 'history'])->name('history');
+        Route::post('/abrir', [CajaController::class, 'open'])->name('open');
+        Route::post('/movimientos', [CajaController::class, 'movement'])->name('movement');
+        Route::post('/cerrar', [CajaController::class, 'close'])->name('close');
+        Route::get('/{caja}', [CajaController::class, 'show'])->whereNumber('caja')->name('show');
+        Route::get('/{caja}/imprimir', [CajaController::class, 'print'])->whereNumber('caja')->name('print');
     });
 
     Route::middleware('role:admin,empleado')->prefix('inventario')->name('inventario.')->group(function (): void {

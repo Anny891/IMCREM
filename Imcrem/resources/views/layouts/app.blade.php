@@ -18,6 +18,9 @@
     <script src="{{ asset('js/ventas-form.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/inventory-nav.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pos.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/caja.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/business-config.css') }}">
+    <script src="{{ asset('js/caja.js') }}" defer></script>
 </head>
 <body class="app-body">
     <div class="app-frame">
