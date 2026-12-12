@@ -15,7 +15,9 @@
     <script src="{{ asset('js/empleado-form.js') }}" defer></script>
     <script src="{{ asset('js/inventario-form.js') }}" defer></script>
     <script src="{{ asset('js/compra-form.js') }}" defer></script>
+    <script src="{{ asset('js/ventas-form.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/inventory-nav.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pos.css') }}">
 </head>
 <body class="app-body">
     <div class="app-frame">

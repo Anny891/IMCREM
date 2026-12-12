@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cliente\StoreClienteRequest;
 use App\Models\Cliente;
+use App\Http\Resources\ClienteResource;
 use App\Queries\ClienteQuery;
 use App\Services\{ClienteService,PermisoService};
 use Illuminate\Http\{RedirectResponse,Request};
@@ -13,7 +14,7 @@ class ClienteController extends Controller
     public function __construct(private readonly PermisoService $permissions) {}
     public function index(Request $r,ClienteQuery $q): View { $this->allow($r,'gestion_comercial.consultar_clientes');$u=$r->user();return view('clientes.index',['clientes'=>$q->index($u,$r->only(['q','clasificacion','estado'])),'indicadores'=>$q->indicators($u),'filters'=>$r->only(['q','clasificacion','estado']),'canDelete'=>$this->permissions->tienePermiso($u,'gestion_comercial.eliminar_clientes')]); }
     public function create(Request $r): View { $this->allow($r,'gestion_comercial.registrar_clientes');return view('clientes.create',['cliente'=>null]); }
-    public function store(StoreClienteRequest $r,ClienteService $s): RedirectResponse { $this->allow($r,'gestion_comercial.registrar_clientes');$s->save($r->validated(),$r->user());return redirect()->route('clientes.index')->with('status','Cliente registrado.'); }
+    public function store(StoreClienteRequest $r,ClienteService $s): RedirectResponse|\Illuminate\Http\JsonResponse { $this->allow($r,'gestion_comercial.registrar_clientes');$client=$s->save($r->validated(),$r->user());if($r->expectsJson())return response()->json((new ClienteResource($client))->resolve(),201);return redirect()->route('clientes.index')->with('status','Cliente registrado.'); }
     public function show(Request $r,int $cliente): View { $this->allow($r,'gestion_comercial.consultar_clientes');$client=$this->client($r,$cliente);return view('clientes.show',['cliente'=>$client,'ventas'=>$client->ventas()->latest('id')->paginate(10)]); }
     public function edit(Request $r,int $cliente): View { $this->allow($r,'gestion_comercial.editar_clientes');return view('clientes.edit',['cliente'=>$this->client($r,$cliente)]); }
     public function update(StoreClienteRequest $r,ClienteService $s,int $cliente): RedirectResponse { $this->allow($r,'gestion_comercial.editar_clientes');$s->save($r->validated(),$r->user(),$this->client($r,$cliente));return redirect()->route('clientes.index')->with('status','Cliente actualizado.'); }

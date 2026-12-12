@@ -1,0 +1,1 @@
+<section class="sales-indicators" aria-label="Indicadores de ventas del día"><div><span>Vendido hoy</span><strong>L {{ number_format($today['total'],2) }}</strong></div><div><span>Ventas realizadas</span><strong>{{ $today['count'] }}</strong></div><div><span>Promedio por venta</span><strong>L {{ number_format($today['average'],2) }}</strong></div></section>
