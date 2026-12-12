@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\EmpleadoController;
 use App\Http\Controllers\Api\InventarioController;
+use App\Http\Controllers\Api\ClienteController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -46,6 +47,10 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:sup
     Route::put('/{empresa}/modulos', [EmpresaController::class, 'modules'])->name('modules');
     Route::patch('/{empresa}/estado', [EmpresaController::class, 'state'])->name('state');
     Route::delete('/{empresa}', [EmpresaController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('clientes')->name('api.clientes.')->group(function (): void {
+    Route::get('/papelera', [ClienteController::class, 'trash'])->name('trash'); Route::patch('/{cliente}/restaurar', [ClienteController::class, 'restore'])->whereNumber('cliente')->name('restore'); Route::get('/', [ClienteController::class, 'index'])->name('index'); Route::post('/', [ClienteController::class, 'store'])->name('store'); Route::get('/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente')->name('show'); Route::put('/{cliente}', [ClienteController::class, 'update'])->whereNumber('cliente')->name('update'); Route::patch('/{cliente}/estado', [ClienteController::class, 'state'])->whereNumber('cliente')->name('state'); Route::delete('/{cliente}', [ClienteController::class, 'destroy'])->whereNumber('cliente')->name('destroy');
 });
 
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('inventario')->name('api.inventario.')->group(function (): void {

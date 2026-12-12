@@ -17,4 +17,6 @@ class Cliente extends ModelBase
     public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
     public function ventas(){ return $this->hasMany(Venta::class,'cliente_id'); }
     public function cotizaciones(){ return $this->hasMany(Cotizacion::class,'cliente_id'); }
+    protected function validarEliminacion(): void
+    { if ($this->ventas()->withTrashed()->exists() || $this->cotizaciones()->withTrashed()->exists()) throw new \LogicException('El cliente conserva operaciones y debe desactivarse.'); }
 }

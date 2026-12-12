@@ -1,0 +1,14 @@
+{
+  "info": {"name": "IMCREM - Clientes", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"base_url","value":"http://127.0.0.1:8000/api"},{"key":"token","value":""},{"key":"cliente_id","value":"1"}],
+  "item": [
+    {"name":"Listar clientes","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/clientes?q=ana&clasificacion=regular&estado=1","host":["{{base_url}}"],"path":["clientes"],"query":[{"key":"q","value":"ana"},{"key":"clasificacion","value":"regular"},{"key":"estado","value":"1"}]}}},
+    {"name":"Crear cliente","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"nombre\": \"Cliente de prueba\",\n  \"dni\": null,\n  \"rtn\": null,\n  \"telefono\": \"99999999\",\n  \"email\": \"cliente@example.test\",\n  \"direccion\": null,\n  \"clasificacion\": \"regular\"\n}"},"url":{"raw":"{{base_url}}/clientes","host":["{{base_url}}"],"path":["clientes"]}}},
+    {"name":"Consultar cliente","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/clientes/{{cliente_id}}","host":["{{base_url}}"],"path":["clientes","{{cliente_id}}"]}}},
+    {"name":"Actualizar cliente","request":{"method":"PUT","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"nombre\": \"Cliente actualizado\",\n  \"dni\": null,\n  \"rtn\": null,\n  \"telefono\": \"99999999\",\n  \"email\": \"cliente@example.test\",\n  \"direccion\": null,\n  \"clasificacion\": \"frecuente\"\n}"},"url":{"raw":"{{base_url}}/clientes/{{cliente_id}}","host":["{{base_url}}"],"path":["clientes","{{cliente_id}}"]}}},
+    {"name":"Cambiar estado","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"estado\":false}"},"url":{"raw":"{{base_url}}/clientes/{{cliente_id}}/estado","host":["{{base_url}}"],"path":["clientes","{{cliente_id}}","estado"]}}},
+    {"name":"Papelera","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/clientes/papelera","host":["{{base_url}}"],"path":["clientes","papelera"]}}},
+    {"name":"Eliminar cliente","request":{"method":"DELETE","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/clientes/{{cliente_id}}","host":["{{base_url}}"],"path":["clientes","{{cliente_id}}"]}}},
+    {"name":"Restaurar cliente","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/clientes/{{cliente_id}}/restaurar","host":["{{base_url}}"],"path":["clientes","{{cliente_id}}","restaurar"]}}}
+  ]
+}

@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\BusinessController;
 use App\Http\Controllers\Web\EmpleadoController;
 use App\Http\Controllers\Web\InventarioController;
+use App\Http\Controllers\Web\ClienteController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -73,6 +74,11 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
         Route::get('/papelera', [EmpleadoController::class, 'trash'])->name('trash');
         Route::get('/', [EmpleadoController::class, 'index'])->name('index'); Route::get('/crear', [EmpleadoController::class, 'create'])->name('create'); Route::post('/', [EmpleadoController::class, 'store'])->name('store');
         Route::get('/{empleado}', [EmpleadoController::class, 'show'])->name('show'); Route::get('/{empleado}/editar', [EmpleadoController::class, 'edit'])->name('edit'); Route::put('/{empleado}', [EmpleadoController::class, 'update'])->name('update'); Route::patch('/{empleado}/estado', [EmpleadoController::class, 'state'])->name('state'); Route::delete('/{empleado}', [EmpleadoController::class, 'destroy'])->name('destroy'); Route::patch('/{empleado}/restaurar', [EmpleadoController::class, 'restore'])->name('restore'); Route::post('/{empleado}/cuenta', [EmpleadoController::class, 'account'])->name('account'); Route::patch('/{empleado}/cuenta/estado', [EmpleadoController::class, 'accountState'])->name('account.state'); Route::post('/{empleado}/cuenta/password', [EmpleadoController::class, 'resetPassword'])->name('account.password'); Route::put('/{empleado}/permisos', [EmpleadoController::class, 'permissions'])->name('permissions');
+    });
+
+    Route::middleware('role:admin,empleado')->prefix('clientes')->name('clientes.')->group(function (): void {
+        Route::get('/papelera', [ClienteController::class, 'trash'])->name('trash'); Route::patch('/{cliente}/restaurar', [ClienteController::class, 'restore'])->whereNumber('cliente')->name('restore');
+        Route::get('/', [ClienteController::class, 'index'])->name('index'); Route::get('/crear', [ClienteController::class, 'create'])->name('create'); Route::post('/', [ClienteController::class, 'store'])->name('store'); Route::get('/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente')->name('show'); Route::get('/{cliente}/editar', [ClienteController::class, 'edit'])->whereNumber('cliente')->name('edit'); Route::put('/{cliente}', [ClienteController::class, 'update'])->whereNumber('cliente')->name('update'); Route::patch('/{cliente}/estado', [ClienteController::class, 'state'])->whereNumber('cliente')->name('state'); Route::delete('/{cliente}', [ClienteController::class, 'destroy'])->whereNumber('cliente')->name('destroy');
     });
 
     Route::middleware('role:admin,empleado')->prefix('inventario')->name('inventario.')->group(function (): void {
