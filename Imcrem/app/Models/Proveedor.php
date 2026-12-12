@@ -16,4 +16,11 @@ class Proveedor extends ModelBase
     }
     public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
     public function compras(){ return $this->hasMany(Compra::class,'proveedor_id'); }
+
+    protected function validarEliminacion(): void
+    {
+        if ($this->compras()->withTrashed()->exists()) {
+            throw new \LogicException('El proveedor conserva compras y debe desactivarse.');
+        }
+    }
 }

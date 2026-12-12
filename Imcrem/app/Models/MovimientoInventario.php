@@ -14,7 +14,7 @@ class MovimientoInventario extends ModelBase
 
     protected function casts(): array
     {
-        return ['cantidad' => 'integer', 'stock_anterior' => 'integer', 'stock_resultante' => 'integer', 'costo_unitario' => 'decimal:4'];
+        return ['cantidad' => 'decimal:3', 'stock_anterior' => 'decimal:3', 'stock_resultante' => 'decimal:3', 'costo_unitario' => 'decimal:4'];
     }
     public function empresa(){ return $this->belongsTo(Empresa::class,'empresa_id'); }
     public function producto(){ return $this->belongsTo(Producto::class,'producto_id'); }

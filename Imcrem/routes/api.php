@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BitacoraController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\EmpleadoController;
+use App\Http\Controllers\Api\InventarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -45,6 +46,40 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:sup
     Route::put('/{empresa}/modulos', [EmpresaController::class, 'modules'])->name('modules');
     Route::patch('/{empresa}/estado', [EmpresaController::class, 'state'])->name('state');
     Route::delete('/{empresa}', [EmpresaController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('inventario')->name('api.inventario.')->group(function (): void {
+    Route::get('/productos', [InventarioController::class, 'productos'])->name('productos');
+    Route::get('/productos/papelera', [InventarioController::class, 'productoTrash'])->name('productos.trash');
+    Route::get('/movimientos', [InventarioController::class, 'movimientos'])->name('movimientos');
+    Route::post('/productos', [InventarioController::class, 'producto'])->name('productos.store');
+    Route::put('/productos/{producto}', [InventarioController::class, 'productoUpdate'])->whereNumber('producto')->name('productos.update');
+    Route::patch('/productos/{producto}/estado', [InventarioController::class, 'productoState'])->whereNumber('producto')->name('productos.state');
+    Route::delete('/productos/{producto}', [InventarioController::class, 'productoDelete'])->whereNumber('producto')->name('productos.destroy');
+    Route::patch('/productos/{producto}/restaurar', [InventarioController::class, 'productoRestore'])->whereNumber('producto')->name('productos.restore');
+    Route::get('/categorias', [InventarioController::class, 'categorias'])->name('categorias');
+    Route::get('/categorias/papelera', [InventarioController::class, 'categoriaTrash'])->name('categorias.trash');
+    Route::post('/categorias', [InventarioController::class, 'categoria'])->name('categorias.store');
+    Route::get('/categorias/{categoria}', [InventarioController::class, 'categoriaShow'])->whereNumber('categoria')->name('categorias.show');
+    Route::put('/categorias/{categoria}', [InventarioController::class, 'categoriaUpdate'])->whereNumber('categoria')->name('categorias.update');
+    Route::patch('/categorias/{categoria}/estado', [InventarioController::class, 'categoriaState'])->whereNumber('categoria')->name('categorias.state');
+    Route::delete('/categorias/{categoria}', [InventarioController::class, 'categoriaDelete'])->whereNumber('categoria')->name('categorias.destroy');
+    Route::patch('/categorias/{categoria}/restaurar', [InventarioController::class, 'categoriaRestore'])->whereNumber('categoria')->name('categorias.restore');
+    Route::get('/proveedores', [InventarioController::class, 'proveedores'])->name('proveedores');
+    Route::get('/proveedores/papelera', [InventarioController::class, 'proveedoresTrash'])->name('proveedores.trash');
+    Route::post('/proveedores', [InventarioController::class, 'proveedor'])->name('proveedores.store');
+    Route::put('/proveedores/{proveedor}', [InventarioController::class, 'proveedorUpdate'])->whereNumber('proveedor')->name('proveedores.update');
+    Route::patch('/proveedores/{proveedor}/restaurar', [InventarioController::class, 'proveedorRestore'])->whereNumber('proveedor')->name('proveedores.restore');
+    Route::get('/compras', [InventarioController::class, 'compras'])->name('compras');
+    Route::post('/compras', [InventarioController::class, 'compra'])->name('compras.store');
+    Route::post('/compras/{compra}/anular', [InventarioController::class, 'anular'])->whereNumber('compra')->name('compras.cancel');
+    Route::post('/productos/{producto}/ajuste', [InventarioController::class, 'ajuste'])->whereNumber('producto')->name('productos.ajuste');
+    Route::get('/productos/{producto}/presentaciones/papelera', [InventarioController::class, 'presentacionTrash'])->whereNumber('producto')->name('productos.presentaciones.trash');
+    Route::get('/productos/{producto}/presentaciones', [InventarioController::class, 'presentaciones'])->whereNumber('producto')->name('productos.presentaciones');
+    Route::post('/productos/{producto}/presentaciones', [InventarioController::class, 'presentacionStore'])->whereNumber('producto')->name('productos.presentaciones.store');
+    Route::patch('/productos/{producto}/presentaciones/{presentation}/estado', [InventarioController::class, 'presentacionState'])->whereNumber('producto')->whereNumber('presentation')->name('productos.presentaciones.state');
+    Route::delete('/productos/{producto}/presentaciones/{presentation}', [InventarioController::class, 'presentacionDelete'])->whereNumber('producto')->whereNumber('presentation')->name('productos.presentaciones.destroy');
+    Route::patch('/productos/{producto}/presentaciones/{presentation}/restaurar', [InventarioController::class, 'presentacionRestore'])->whereNumber('producto')->whereNumber('presentation')->name('productos.presentaciones.restore');
 });
 
 Route::post('/logout', [TokenController::class, 'destroy'])

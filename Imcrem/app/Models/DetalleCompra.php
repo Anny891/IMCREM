@@ -14,7 +14,7 @@ class DetalleCompra extends ModelBase
 
     protected function casts(): array
     {
-        return ['cantidad' => 'integer', 'unidades_equivalentes' => 'integer', 'cantidad_base' => 'integer', 'costo_presentacion' => 'decimal:4', 'costo_unitario' => 'decimal:4', 'subtotal' => 'decimal:2'];
+        return ['cantidad' => 'decimal:3', 'unidades_equivalentes' => 'decimal:3', 'cantidad_base' => 'decimal:3', 'costo_presentacion' => 'decimal:4', 'costo_unitario' => 'decimal:4', 'subtotal' => 'decimal:2'];
     }
     public function compra(){ return $this->belongsTo(Compra::class,'compra_id'); }
     public function producto(){ return $this->belongsTo(Producto::class,'producto_id'); }

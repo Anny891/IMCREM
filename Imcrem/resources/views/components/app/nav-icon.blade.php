@@ -7,6 +7,10 @@
         'grid' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
         'history' => 'M4 12a8 8 0 1 0 2-5.3M4 5v5h5M12 7v5l3 2',
         'settings' => 'M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+        'products' => 'M4 7h16v13H4zM7 7V4h10v3M8 12h8M8 16h5',
+        'categories' => 'M4 5h16v14H4zM8 9h8M8 13h5',
+        'movements' => 'M5 5h14v14H5zM8 9h2m2 0h4M8 13h2m2 0h4M8 17h2',
+        'adjustments' => 'M12 3v18M3 12h18M7 7l10 10M17 7 7 17',
     ];
 @endphp
 

@@ -38,7 +38,17 @@
                 @if ($items)
                     <span class="nav-section-label">{{ $group }}</span>
                     @foreach ($items as $item)
-                        @if ($item['route'])
+                        @if (isset($item['children']))
+                            @php($childActive = collect($item['children'])->contains(fn ($child) => request()->routeIs($child['route'])) )
+                            <details class="nav-group" data-nav-group @if ($childActive) open @endif>
+                                <summary class="nav-link nav-group__summary {{ $childActive ? 'is-active' : '' }}"><x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span><svg class="nav-group__chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5" /></svg></summary>
+                                <div class="nav-submenu">
+                                    @foreach ($item['children'] as $child)
+                                        <a class="nav-link nav-submenu__link {{ request()->routeIs($child['route']) ? 'is-active' : '' }}" href="{{ route($child['route']) }}"><x-app.nav-icon :name="$child['icon']" /><span>{{ $child['label'] }}</span></a>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @elseif ($item['route'])
                             <a class="nav-link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}" href="{{ route($item['route']) }}"><x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span></a>
                         @else
                             <span class="nav-link nav-link--disabled" aria-disabled="true" title="Disponible próximamente"><x-app.nav-icon :name="$item['icon']" /><span>{{ $item['label'] }}</span><small>Próximamente</small></span>

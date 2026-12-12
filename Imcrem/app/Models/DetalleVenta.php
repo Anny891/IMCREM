@@ -14,7 +14,7 @@ class DetalleVenta extends ModelBase
 
     protected function casts(): array
     {
-        return ['cantidad' => 'integer', 'unidades_equivalentes' => 'integer', 'cantidad_base' => 'integer', 'precio_unitario' => 'decimal:2', 'costo_unitario' => 'decimal:4', 'descuento' => 'decimal:2', 'subtotal' => 'decimal:2'];
+        return ['cantidad' => 'decimal:3', 'unidades_equivalentes' => 'decimal:3', 'cantidad_base' => 'decimal:3', 'precio_unitario' => 'decimal:2', 'costo_unitario' => 'decimal:4', 'descuento' => 'decimal:2', 'subtotal' => 'decimal:2'];
     }
     public function venta(){ return $this->belongsTo(Venta::class,'venta_id'); }
     public function producto(){ return $this->belongsTo(Producto::class,'producto_id'); }
