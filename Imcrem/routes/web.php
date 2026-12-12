@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\VentaController;
 use App\Http\Controllers\Web\CajaController;
 use App\Http\Controllers\Web\CotizacionController;
 use App\Http\Controllers\Web\PublicCotizacionController;
+use App\Http\Controllers\Web\{NominaController,GastoController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -157,5 +158,11 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
         Route::patch('/productos/{producto}/presentaciones/{presentacion}/estado', [InventarioController::class, 'presentacionState'])->whereNumber('producto')->whereNumber('presentacion')->name('productos.presentaciones.state');
         Route::delete('/productos/{producto}/presentaciones/{presentacion}', [InventarioController::class, 'presentacionDelete'])->whereNumber('producto')->whereNumber('presentacion')->name('productos.presentaciones.destroy');
         Route::patch('/productos/{producto}/presentaciones/{presentacion}/restaurar', [InventarioController::class, 'presentacionRestore'])->whereNumber('producto')->whereNumber('presentacion')->name('productos.presentaciones.restore');
+    });
+    Route::middleware('role:admin,empleado')->prefix('nominas')->name('nominas.')->group(function (): void {
+        Route::get('/',[NominaController::class,'index'])->name('index');Route::get('/crear',[NominaController::class,'create'])->name('create');Route::post('/',[NominaController::class,'store'])->name('store');Route::get('/{nomina}/imprimir',[NominaController::class,'print'])->whereNumber('nomina')->name('print');Route::get('/{nomina}',[NominaController::class,'show'])->whereNumber('nomina')->name('show');Route::put('/{nomina}',[NominaController::class,'update'])->whereNumber('nomina')->name('update');Route::post('/{nomina}/pagar',[NominaController::class,'pay'])->whereNumber('nomina')->name('pay');Route::post('/{nomina}/anular',[NominaController::class,'cancel'])->whereNumber('nomina')->name('cancel');
+    });
+    Route::middleware('role:admin,empleado')->prefix('gastos')->name('gastos.')->group(function (): void {
+        Route::get('/',[GastoController::class,'index'])->name('index');Route::get('/crear',[GastoController::class,'create'])->name('create');Route::post('/',[GastoController::class,'store'])->name('store');Route::post('/{gasto}/anular',[GastoController::class,'cancel'])->whereNumber('gasto')->name('cancel');
     });
 });

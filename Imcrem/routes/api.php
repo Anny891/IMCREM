@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\VentaController;
 use App\Http\Controllers\Api\CajaController;
 use App\Http\Controllers\Api\CotizacionController;
+use App\Http\Controllers\Api\{NominaController,GastoController};
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
@@ -103,6 +104,10 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
     Route::patch('/productos/{producto}/presentaciones/{presentation}/restaurar', [InventarioController::class, 'presentacionRestore'])->whereNumber('producto')->whereNumber('presentation')->name('productos.presentaciones.restore');
 });
 
+Route::middleware(['auth:sanctum','account.active','company.active','role:admin,empleado','throttle:api'])->group(function (): void {
+    Route::get('/nominas',[NominaController::class,'index'])->name('api.nominas.index');Route::post('/nominas',[NominaController::class,'store'])->name('api.nominas.store');Route::get('/nominas/{nomina}',[NominaController::class,'show'])->whereNumber('nomina')->name('api.nominas.show');Route::put('/nominas/{nomina}',[NominaController::class,'update'])->whereNumber('nomina')->name('api.nominas.update');Route::post('/nominas/{nomina}/pagar',[NominaController::class,'pay'])->whereNumber('nomina')->name('api.nominas.pay');Route::post('/nominas/{nomina}/anular',[NominaController::class,'cancel'])->whereNumber('nomina')->name('api.nominas.cancel');
+    Route::get('/gastos',[GastoController::class,'index'])->name('api.gastos.index');Route::post('/gastos',[GastoController::class,'store'])->name('api.gastos.store');Route::get('/gastos/{gasto}',[GastoController::class,'show'])->whereNumber('gasto')->name('api.gastos.show');Route::post('/gastos/{gasto}/anular',[GastoController::class,'cancel'])->whereNumber('gasto')->name('api.gastos.cancel');
+});
 Route::post('/logout', [TokenController::class, 'destroy'])
     ->middleware(['auth:sanctum', 'throttle:api'])
     ->name('api.logout');
