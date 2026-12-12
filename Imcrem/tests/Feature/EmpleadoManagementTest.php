@@ -78,4 +78,23 @@ class EmpleadoManagementTest extends TestCase
         $this->actingAs($this->admin)->put(route('empleados.permissions', $employee->id), ['decisiones' => [$permission->id => 'permitir']])->assertRedirect(); $this->assertDatabaseHas('usuario_permiso', ['user_id' => $user->id, 'permiso_id' => $permission->id, 'permitido' => true]);
         $this->assertTrue(UsuarioPermiso::where('user_id', $user->id)->exists()); $this->assertDatabaseHas('bitacoras', ['accion' => 'permisos']);
     }
+
+    public function test_aplica_perfil_y_revoca_permisos_que_no_pertenecen_al_perfil(): void
+    {
+        $employee = Empleado::forceCreate(['empresa_id' => $this->empresa->id, 'dni' => '0801199012345', 'nombre' => 'Empleado Perfil', 'telefono' => '99999999', 'cargo' => 'Auxiliar', 'fecha_contratacion' => '2026-01-10', 'salario_base' => 1000, 'frecuencia_pago' => 'mensual', 'estado' => true]);
+        $user = User::factory()->create(['empresa_id' => $this->empresa->id, 'rol' => 'empleado', 'estado' => true]); $employee->forceFill(['user_id' => $user->id])->save();
+        $this->actingAs($this->admin)->put(route('empleados.permissions', $employee->id), ['perfil' => 'asistente'])->assertRedirect();
+        $this->assertDatabaseHas('usuario_permiso', ['user_id' => $user->id, 'permiso_id' => Permiso::where('codigo', 'administracion_nominas.consultar')->first()->id, 'permitido' => true]);
+        $this->assertDatabaseHas('usuario_permiso', ['user_id' => $user->id, 'permiso_id' => Permiso::where('codigo', 'administracion_nominas.desactivar')->first()->id, 'permitido' => false]);
+    }
+
+    public function test_no_copia_permisos_desde_otra_empresa(): void
+    {
+        $other = Empresa::forceCreate(['nombre' => 'Empresa aislada', 'rubro' => 'Comercio', 'departamento' => 'Cortés', 'municipio' => 'Choloma', 'telefono' => '88888888', 'slug' => 'empresa-aislada', 'estado' => true]);
+        $source = Empleado::forceCreate(['empresa_id' => $other->id, 'dni' => '0801199012346', 'nombre' => 'Origen', 'telefono' => '88888888', 'cargo' => 'Auxiliar', 'fecha_contratacion' => '2026-01-10', 'salario_base' => 1000, 'frecuencia_pago' => 'mensual', 'estado' => true]);
+        $sourceUser = User::factory()->create(['empresa_id' => $other->id, 'rol' => 'empleado', 'estado' => true]); $source->forceFill(['user_id' => $sourceUser->id])->save();
+        $target = Empleado::forceCreate(['empresa_id' => $this->empresa->id, 'dni' => '0801199012347', 'nombre' => 'Destino', 'telefono' => '99999998', 'cargo' => 'Auxiliar', 'fecha_contratacion' => '2026-01-10', 'salario_base' => 1000, 'frecuencia_pago' => 'mensual', 'estado' => true]);
+        $targetUser = User::factory()->create(['empresa_id' => $this->empresa->id, 'rol' => 'empleado', 'estado' => true]); $target->forceFill(['user_id' => $targetUser->id])->save();
+        $this->actingAs($this->admin)->put(route('empleados.permissions', $target->id), ['copiar_de_empleado' => $source->id])->assertNotFound();
+    }
 }

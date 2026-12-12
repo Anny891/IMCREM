@@ -1,0 +1,21 @@
+.confirm-modal[hidden] { display: none; }
+.confirm-modal { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 1rem; }
+.confirm-modal__backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .48); backdrop-filter: blur(4px); animation: confirm-fade .18s ease-out; }
+.confirm-modal__dialog { position: relative; width: min(100%, 28rem); padding: 1.4rem; border: 1px solid #dbeafe; border-radius: 1.1rem; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .22); animation: confirm-rise .2s ease-out; }
+.confirm-modal__close { position: absolute; top: .75rem; right: .8rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%; color: #64748b; background: transparent; font-size: 1.4rem; cursor: pointer; }
+.confirm-modal__close:hover { color: #172554; background: #eff6ff; }
+.confirm-modal__body { display: flex; gap: .85rem; padding: .2rem 1.5rem .9rem 0; }
+.confirm-modal__body h3 { margin: .2rem 0 .35rem; color: #172554; font-size: 1.05rem; }
+.confirm-modal__body p { margin: 0; color: #64748b; font-size: .8rem; line-height: 1.5; }
+.confirm-modal__icon { display: grid; place-items: center; flex: 0 0 2.6rem; width: 2.6rem; height: 2.6rem; border: 6px solid #fef2f2; border-radius: .85rem; color: #dc2626; background: #fee2e2; font-size: 1.15rem; font-weight: 800; }
+.confirm-modal__actions { display: flex; justify-content: flex-end; gap: .6rem; padding-top: 1rem; border-top: 1px solid #eef2f7; }
+.confirm-modal__actions .button { min-width: 6rem; }
+body.confirm-modal-open { overflow: hidden; }
+.confirm-toast[hidden] { display: none; }
+.confirm-toast { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 3100; max-width: min(24rem, calc(100vw - 2rem)); padding: .8rem 1rem; border: 1px solid #bfdbfe; border-radius: .75rem; color: #1e3a8a; background: #eff6ff; box-shadow: 0 12px 28px rgba(15, 23, 42, .14); font-size: .78rem; font-weight: 600; animation: confirm-rise .2s ease-out; }
+.product-action-message { display: grid; gap: .2rem; margin-bottom: 1rem; }
+.product-action-message span { color: #7f1d1d; font-size: .78rem; }
+.action-note { display: inline-flex; align-items: center; min-height: 2rem; padding: .35rem .55rem; border-radius: .55rem; color: #64748b; background: #f1f5f9; font-size: .68rem; font-weight: 600; white-space: nowrap; }
+@keyframes confirm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirm-rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 480px) { .confirm-modal__dialog { padding: 1.1rem; } .confirm-modal__actions { flex-direction: column-reverse; } .confirm-modal__actions .button { width: 100%; } }

@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ asset('css/employee-form.css') }}?v=1">
 @php
     $editing = isset($empleado);
     $cargoOptions = ['Vendedor/Cajero', 'Encargado de inventario', 'Encargado de compras', 'Contador'];

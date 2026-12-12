@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cotizacion\StoreCotizacionRequest;
-use App\Models\{Cliente,Cotizacion,Producto};
+use App\Models\{Categoria,Cliente,Cotizacion,Producto};
 use App\Services\{CotizacionService,PermisoService,PublicLinkService,VentaService};
 use Illuminate\Http\{RedirectResponse,Request};
 use Illuminate\Support\Carbon;
@@ -20,7 +20,7 @@ class CotizacionController extends Controller
  public function update(StoreCotizacionRequest $r,CotizacionService $s,int $id): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.editar_cotizaciones');$this->discountPermission($r);$q=$this->quote($r,$id);abort_unless($q->estado==='pendiente'&&!$this->expired($q),422);try{return redirect()->route('cotizaciones.show',$s->save($r->validated(),$r->user(),$q)->id)->with('status','Cotización actualizada.');}catch(LogicException $e){return back()->withInput()->withErrors(['form'=>$e->getMessage()]);}}
  public function cancel(Request $r,CotizacionService $s,int $id): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.cancelar_cotizaciones');try{$s->cancel($this->quote($r,$id),$r->user());return back()->with('status','Cotización cancelada.');}catch(LogicException $e){return back()->withErrors(['form'=>$e->getMessage()]);}}
  public function convert(Request $r,VentaService $sales,int $id): RedirectResponse {$this->allow($r,'ventas_caja_cotizaciones.convertir_cotizaciones_ventas');$q=$this->quote($r,$id);try{$sale=$sales->registrarCotizacion($q,$r->validate(['metodo_pago'=>'required|in:efectivo,transferencia,tarjeta','efectivo_recibido'=>'nullable|numeric|min:0','confirmar_precio_bajo_costo'=>'nullable|boolean']),$r->user(),$this->permissions->tienePermiso($r->user(),'ventas_caja_cotizaciones.aplicar_descuentos'),$this->permissions->tienePermiso($r->user(),'compras_inventario.consultar_costos_compra'));return redirect()->route('ventas.show',$sale->id)->with('status','Cotización convertida en venta.');}catch(LogicException $e){return back()->withErrors(['form'=>$e->getMessage()]);}}
- private function formData(Request $r): array {$products=Producto::with(['categoria','presentaciones'=>fn($q)=>$q->where('estado',true)])->where('empresa_id',$r->user()->empresa_id)->where('estado',true)->orderBy('nombre')->get();$clients=Cliente::where('empresa_id',$r->user()->empresa_id)->where('estado',true)->orderBy('nombre')->get();return compact('products','clients');}
+ private function formData(Request $r): array {$products=Producto::with(['categoria','presentaciones'=>fn($q)=>$q->where('estado',true)])->where('empresa_id',$r->user()->empresa_id)->where('estado',true)->orderBy('nombre')->get();$clients=Cliente::where('empresa_id',$r->user()->empresa_id)->where('estado',true)->orderBy('nombre')->get();$categories=Categoria::where('empresa_id',$r->user()->empresa_id)->where('estado',true)->orderBy('nombre')->get(['id','nombre']);return compact('products','clients','categories');}
  private function quote(Request $r,int $id): Cotizacion{return Cotizacion::where('empresa_id',$r->user()->empresa_id)->with(['detalles','cliente','usuario'])->findOrFail($id);}
  private function expired(Cotizacion $q): bool{return Carbon::now('America/Tegucigalpa')->toDateString()>$q->fecha_vencimiento->toDateString();}
  private function state(Cotizacion $q): string{return $q->estado==='pendiente'&&$this->expired($q)?'vencida':$q->estado;}

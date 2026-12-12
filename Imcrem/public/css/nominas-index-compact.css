@@ -1,0 +1,20 @@
+@media (min-width: 1101px){
+    .payroll-index-table{width:100%;min-width:0;table-layout:fixed}
+    .payroll-index-table th,.payroll-index-table td{padding:.78rem .48rem;font-size:.76rem}
+    .payroll-index-table th:nth-child(1){width:13%}
+    .payroll-index-table th:nth-child(2){width:17%}
+    .payroll-index-table th:nth-child(3){width:17%}
+    .payroll-index-table th:nth-child(4){width:15%}
+    .payroll-index-table th:nth-child(5){width:11%}
+    .payroll-index-table th:nth-child(6){width:10%}
+    .payroll-index-table th:nth-child(7){width:17%}
+    .payroll-index-table td{overflow:hidden;text-overflow:ellipsis}
+    .payroll-index-table td:nth-child(3),.payroll-index-table td:nth-child(4){white-space:nowrap}
+    .payroll-employee-column{min-width:0}
+    .payroll-employee-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    .payroll-actions{display:flex;flex-wrap:wrap;gap:.3rem;white-space:normal}
+    .payroll-actions .button{padding:.44rem .52rem;font-size:.68rem}
+}
+@media (min-width: 701px) and (max-width: 1100px){
+    .payroll-index-table{min-width:1020px}
+}

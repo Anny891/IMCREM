@@ -1,0 +1,11 @@
+<?php
+namespace Tests\Feature;
+use App\Models\{Empleado,Empresa,Nomina,User};use App\Services\NominaService;use Illuminate\Foundation\Testing\RefreshDatabase;use Illuminate\Support\Facades\{Auth,Hash};use LogicException;use Tests\TestCase;
+class NominaRulesTest extends TestCase
+{
+ use RefreshDatabase;private Empresa $empresa;private User $admin;private Empleado $empleado;
+ protected function setUp():void{parent::setUp();$super=User::factory()->create(['rol'=>'superadmin','estado'=>true]);Auth::setUser($super);$this->empresa=Empresa::forceCreate(['nombre'=>'Empresa nóminas','rubro'=>'Comercio','departamento'=>'Cortés','municipio'=>'Choloma','telefono'=>'99999999','slug'=>'empresa-nominas','estado'=>true]);$this->admin=User::factory()->create(['empresa_id'=>$this->empresa->id,'rol'=>'admin','estado'=>true,'password'=>Hash::make('Seguro123!')]);Auth::setUser($this->admin);$this->empleado=Empleado::forceCreate(['empresa_id'=>$this->empresa->id,'dni'=>'0801199012345','nombre'=>'Empleado de prueba','telefono'=>'99999999','cargo'=>'Vendedor/Cajero','fecha_contratacion'=>'2026-01-01','salario_base'=>12000,'frecuencia_pago'=>'mensual','estado'=>true,'created_by'=>$this->admin->id]);}
+ private function generar():Nomina{return app(NominaService::class)->generar(['frecuencia_pago'=>'mensual','periodo_inicio'=>'2026-01-01','periodo_fin'=>'2026-01-31','empleados'=>[$this->empleado->id]],$this->admin);}
+ public function test_nomina_anulada_no_bloquea_nueva_del_mismo_periodo():void{$service=app(NominaService::class);$old=$this->generar();$service->anular($old,'Corrección administrativa',$this->admin);$new=$service->generar(['frecuencia_pago'=>'mensual','periodo_inicio'=>'2026-01-01','periodo_fin'=>'2026-01-31','empleados'=>[$this->empleado->id]],$this->admin);$this->assertSame('anulada',$old->fresh()->estado);$this->assertSame('pendiente',$new->estado);$this->assertNotSame($old->id,$new->id);}
+ public function test_no_se_puede_anular_una_nomina_pagada():void{$service=app(NominaService::class);$nomina=$this->generar();$service->pagar($nomina,['fecha_pago'=>'2026-02-01','metodo_pago'=>'transferencia'],$this->admin);$this->expectException(LogicException::class);$this->expectExceptionMessage('Solo se pueden anular nóminas pendientes.');$service->anular($nomina,'Intento inválido',$this->admin);}
+}

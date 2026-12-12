@@ -1,0 +1,12 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('#employee-permissions-form'); if (!form) return;
+    const cards = [...form.querySelectorAll('[data-access-profile]')], selects = [...form.querySelectorAll('[data-permission-select]')], profileInput = form.querySelector('[data-profile-input]'), count = form.querySelector('[data-access-count]'), level = form.querySelector('[data-access-level]'), search = form.querySelector('[data-permission-search]');
+    const names = Object.fromEntries(cards.map((card) => [card.dataset.accessProfile, card.querySelector('strong')?.textContent || card.dataset.accessProfile]));
+    const refresh = (profile = 'personalizado') => { cards.forEach((card) => card.classList.toggle('is-selected', card.dataset.accessProfile === profile)); if (profileInput) profileInput.value = profile; if (level) level.textContent = names[profile] || 'Personalizado'; if (count) count.textContent = selects.filter((select) => select.value === 'permitir').length; };
+    const apply = (profile) => { const codes = JSON.parse(cards.find((card) => card.dataset.accessProfile === profile)?.dataset.profilePermissions || '[]'); selects.forEach((select) => { select.value = profile === 'personalizado' ? select.value : (codes.includes(select.dataset.code) ? 'permitir' : 'denegar'); }); refresh(profile); };
+    cards.forEach((card) => card.addEventListener('click', () => apply(card.dataset.accessProfile)));
+    selects.forEach((select) => select.addEventListener('change', () => refresh('personalizado')));
+    search?.addEventListener('input', () => { const term = search.value.toLocaleLowerCase(); form.querySelectorAll('[data-permission-row]').forEach((row) => { row.hidden = term !== '' && !row.dataset.search.includes(term); }); });
+    form.addEventListener('submit', (event) => { const sensitive = selects.some((select) => select.value === 'permitir' && select.closest('.permission-row--sensitive')); if (sensitive && !window.confirm('Estás habilitando permisos sensibles. ¿Deseas guardar estos accesos?')) event.preventDefault(); });
+    const current = Object.keys(window.employeeAccessProfiles || {}).find((profile) => profile !== 'personalizado' && selects.every((select) => (JSON.parse(cards.find((card) => card.dataset.accessProfile === profile)?.dataset.profilePermissions || '[]').includes(select.dataset.code)) === (select.value === 'permitir'))) || 'personalizado'; refresh(current);
+});

@@ -1,0 +1,40 @@
+.movements-heading { align-items: flex-end; }
+.movements-heading__badge { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .7rem; border: 1px solid #bfdbfe; border-radius: 999px; color: #1d4ed8; background: #eff6ff; font-size: .7rem; font-weight: 700; }
+.movements-heading__badge svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.movements-panel { overflow: visible; padding: 1.25rem; border-color: #d7e6f8; box-shadow: 0 12px 30px rgba(15, 23, 42, .06); }
+.movements-panel__head, .movements-table-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.movements-panel__head { margin-bottom: .9rem; }
+.movements-panel__head h3, .movements-table-head h3 { margin: .2rem 0 0; color: #172554; font-size: 1rem; }
+.movements-panel__head small, .movements-table-head small { color: #64748b; font-size: .72rem; }
+.movements-filter { display: grid; grid-template-columns: 1.1fr 1.25fr .75fr .75fr auto; gap: .65rem; margin: 0 0 1.25rem; padding: .8rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fbff; }
+.filter-control { display: grid; gap: .25rem; min-width: 0; }
+.filter-control > span { color: #64748b; font-size: .64rem; font-weight: 700; }
+.filter-control select, .filter-control input, .movements-filter .button { min-height: 2.65rem; }
+.filter-control select, .filter-control input { min-width: 0; padding: .55rem .65rem; border: 1px solid #d7e6f8; border-radius: .65rem; background: #fff; color: #172554; }
+.movements-table-head { margin: 0 .25rem .45rem; }
+.movements-table { min-width: 72rem; border-collapse: separate; border-spacing: 0 .35rem; }
+.movements-table th { padding: .65rem .75rem; border: 0; color: #64748b; }
+.movements-table td { padding: .85rem .75rem; border-top: 1px solid #e7eef7; border-bottom: 1px solid #e7eef7; background: #fff; vertical-align: middle; }
+.movements-table td:first-child { border-left: 1px solid #e7eef7; border-radius: .75rem 0 0 .75rem; }
+.movements-table td:last-child { border-right: 1px solid #e7eef7; border-radius: 0 .75rem .75rem 0; }
+.movements-table tbody tr:hover td { border-color: #bfdbfe; background: #f8fbff; }
+.movement-date { display: grid; gap: .18rem; color: #334155; font-size: .74rem; white-space: nowrap; }
+.movement-date small, .movement-product small { color: #94a3b8; font-size: .67rem; }
+.movement-product { display: flex; align-items: center; gap: .6rem; }
+.movement-product > span:last-child { display: grid; gap: .18rem; }
+.movement-product strong { color: #172554; }
+.movement-product__icon { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid #dbeafe; border-radius: .65rem; color: #2563eb; background: #eff6ff; }
+.movement-product__icon svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.movement-badge { display: inline-flex; align-items: center; gap: .35rem; width: max-content; padding: .35rem .55rem; border-radius: 999px; font-size: .67rem; font-weight: 700; text-transform: capitalize; }
+.movement-badge i { width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
+.movement-badge--compra, .movement-badge--ajuste_entrada { color: #166534; background: #dcfce7; }
+.movement-badge--ajuste_salida, .movement-badge--anulacion_compra { color: #9a3412; background: #ffedd5; }
+.movement-quantity { color: #172554; white-space: nowrap; }
+.stock-flow { display: inline-flex; align-items: center; gap: .35rem; color: #334155; white-space: nowrap; }
+.stock-flow b { padding: .25rem .4rem; border-radius: .4rem; background: #f1f5f9; font-size: .7rem; font-weight: 700; }
+.stock-flow b:last-child { color: #1d4ed8; background: #eff6ff; }
+.stock-flow i { color: #94a3b8; font-style: normal; }
+.movement-user { color: #475569; font-size: .74rem; }
+.movement-reason { display: block; max-width: 14rem; color: #64748b; font-size: .72rem; line-height: 1.35; }
+@media (max-width: 950px) { .movements-filter { grid-template-columns: 1fr 1fr; } .movements-filter .filter-control:nth-child(1), .movements-filter .filter-control:nth-child(2) { grid-column: span 1; } .movements-filter .button { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .movements-heading { align-items: flex-start; flex-direction: column; } .movements-panel { padding: .85rem; } .movements-panel__head, .movements-table-head { align-items: flex-start; flex-direction: column; } .movements-filter { grid-template-columns: 1fr; } .movements-filter .filter-control, .movements-filter .button { grid-column: auto; } }

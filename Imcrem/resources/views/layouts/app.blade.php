@@ -18,17 +18,25 @@
     <script src="{{ asset('js/ventas-form.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/inventory-nav.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pos.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sales-history.css') }}">
     <link rel="stylesheet" href="{{ asset('css/caja.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/caja-premium.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/caja-history.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('css/business-config.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cotizaciones.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/sidebar-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar-premium.css') }}?v=tech2">
+    <link rel="stylesheet" href="{{ asset('css/app-shell.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/breadcrumbs-premium.css') }}">
     <link rel="stylesheet" href="{{ asset('css/inteligencia.css') }}">
     <link rel="stylesheet" href="{{ asset('css/inteligencia-charts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/inteligencia-simulator.css') }}">
     <link rel="stylesheet" href="{{ asset('css/reports-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/employee-permissions.css') }}">
     <link rel="stylesheet" href="{{ asset('css/simulator-simple.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sim-modern.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sim-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/confirm-modal.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nomina-actions.css') }}">
     <script src="{{ asset('js/caja.js') }}" defer></script>
     <script src="{{ asset('js/sidebar-premium.js') }}" defer></script>
 </head>
@@ -49,5 +57,8 @@
         </div>
     </div>
     <div class="sidebar-scrim" data-sidebar-scrim hidden></div>
+    <x-app.confirm-modal />
+    <script src="{{ asset('js/confirm-modal.js') }}" defer></script>
+    <script src="{{ asset('js/nomina-print.js') }}" defer></script>
 </body>
 </html>

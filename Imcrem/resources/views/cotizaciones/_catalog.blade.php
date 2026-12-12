@@ -4,7 +4,7 @@
     @foreach($product->presentaciones as $presentation)
         @php($presentations[]=['id'=>$presentation->id,'nombre'=>$presentation->nombre,'precio'=>(float)$presentation->precio_venta,'equivalencia'=>(float)$presentation->unidades_equivalentes])
     @endforeach
-    @php($catalog[]=['id'=>$product->id,'nombre'=>$product->nombre,'codigo'=>$product->codigo,'marca'=>$product->marca,'precio'=>(float)$product->precio_venta,'stock'=>(float)$product->stock_actual,'unidad'=>$product->unidad_medida,'decimales'=>\App\Support\InventarioCantidad::permiteDecimales($product->unidad_medida),'presentaciones'=>$presentations])
+    @php($catalog[]=['id'=>$product->id,'nombre'=>$product->nombre,'codigo'=>$product->codigo,'marca'=>$product->marca,'categoria_id'=>$product->categoria_id,'precio'=>(float)$product->precio_venta,'stock'=>(float)$product->stock_actual,'unidad'=>$product->unidad_medida,'decimales'=>\App\Support\InventarioCantidad::permiteDecimales($product->unidad_medida),'presentaciones'=>$presentations])
 @endforeach
 @php($existing=[])
 @if(isset($quote))

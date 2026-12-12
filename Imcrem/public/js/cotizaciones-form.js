@@ -1,1 +1,72 @@
-document.addEventListener('DOMContentLoaded',()=>{const f=document.querySelector('[data-quote-form]');if(!f)return;const catalog=JSON.parse(document.querySelector('[data-quote-catalog]')?.textContent||'[]'),existing=JSON.parse(document.querySelector('[data-quote-existing]')?.textContent||'[]'),cards=document.querySelector('[data-quote-products]'),lines=document.querySelector('[data-quote-lines]'),search=document.querySelector('[data-quote-search]');let n=0;const money=v=>`L ${Number(v||0).toFixed(2)}`;const render=()=>{const term=(search?.value||'').toLocaleLowerCase();cards.innerHTML='';catalog.filter(p=>[p.nombre,p.codigo,p.marca].join(' ').toLocaleLowerCase().includes(term)).forEach(p=>{const b=document.createElement('button');b.type='button';b.className='quote-product';b.innerHTML=`<strong>${p.nombre}</strong><small>${p.codigo} · ${money(p.precio)} · ${p.stock} ${p.unidad}</small><span>Agregar</span>`;b.onclick=()=>add(p);cards.append(b)});document.querySelector('[data-quote-empty]').hidden=cards.children.length>0};const add=(p,old=null)=>{const i=n++,row=document.createElement('div');row.className='quote-line';row.dataset.product=p.id;row.innerHTML=`<div><strong>${p.nombre}</strong><small>${p.codigo} · stock actual ${p.stock}</small><input type="hidden" name="detalles[${i}][producto_id]" value="${p.id}"></div><select name="detalles[${i}][presentacion_id]" data-presentation><option value="">Unidad base · ${money(p.precio)}</option>${p.presentaciones.map(x=>`<option value="${x.id}" data-price="${x.precio}" data-equivalence="${x.equivalencia}">${x.nombre} · ${x.equivalencia} ${p.unidad} · ${money(x.precio)}</option>`).join('')}</select><input name="detalles[${i}][cantidad]" data-qty type="number" min="${p.decimales?'0.001':'1'}" step="${p.decimales?'0.001':'1'}" value="${old?.cantidad||1}" required><details><summary>Descuento</summary><select name="detalles[${i}][descuento_tipo]"><option value="monto">Lempiras</option><option value="porcentaje">%</option></select><input name="detalles[${i}][descuento_valor]" data-disc type="number" min="0" step="0.01" value="${old?.descuento||0}"></details><output data-line-total>${money(p.precio)}</output><button type="button" data-remove>Quitar</button><small class="quote-stock-warning" data-warning></small>`;lines.append(row);if(old?.presentacion_id)row.querySelector('[data-presentation]').value=old.presentacion_id;row.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',update));row.querySelector('[data-remove]').onclick=()=>{row.remove();update()};update()};const update=()=>{let original=0,disc=0;lines.querySelectorAll('.quote-line').forEach(row=>{const p=catalog.find(x=>String(x.id)===row.dataset.product),op=row.querySelector('[data-presentation]').selectedOptions[0],price=Number(op?.dataset.price||p.precio),qty=Number(row.querySelector('[data-qty]').value||0),gross=qty*price,v=Number(row.querySelector('[data-disc]').value||0),type=row.querySelector('[data-disc]').previousElementSibling.value,d=type==='porcentaje'?gross*v/100:v;original+=gross;disc+=Math.min(d,gross);row.querySelector('[data-line-total]').textContent=money(gross-Math.min(d,gross));row.querySelector('[data-warning]').textContent=qty*Number(op?.dataset.equivalence||1)>p.stock?'Supera existencias actuales; se validara al vender.':''});const gv=Number(f.querySelector('[name="descuento_valor"]')?.value||0),gt=f.querySelector('[name="descuento_tipo"]')?.value,g=gt==='porcentaje'?(original-disc)*gv/100:gv;disc+=Math.min(g,Math.max(0,original-disc));document.querySelector('[data-quote-original]').textContent=money(original);document.querySelector('[data-quote-discount]').textContent=money(disc);document.querySelector('[data-quote-total]').textContent=money(Math.max(0,original-disc))};search?.addEventListener('input',render);f.querySelectorAll('[name="descuento_valor"],[name="descuento_tipo"]').forEach(x=>x.addEventListener('input',update));render();existing.forEach(item=>{const p=catalog.find(x=>x.id===item.producto_id);if(p)add(p,item)});update()});
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('[data-quote-form]');
+    if (!form) return;
+    const catalog = JSON.parse(document.querySelector('[data-quote-catalog]')?.textContent || '[]');
+    const existing = JSON.parse(document.querySelector('[data-quote-existing]')?.textContent || '[]');
+    const cards = document.querySelector('[data-quote-products]');
+    const lines = document.querySelector('[data-quote-lines]');
+    const search = document.querySelector('[data-quote-search]');
+    const category = document.querySelector('[data-quote-category]');
+    let index = 0;
+    const money = value => `L ${Number(value || 0).toFixed(2)}`;
+    const productMatches = () => {
+        const term = (search?.value || '').toLocaleLowerCase();
+        const categoryId = category?.value || '';
+        return catalog.filter(product => {
+            const text = [product.nombre, product.codigo, product.marca].join(' ').toLocaleLowerCase();
+            return (!term || text.includes(term)) && (!categoryId || String(product.categoria_id) === categoryId);
+        });
+    };
+    const render = () => {
+        cards.innerHTML = '';
+        productMatches().forEach(product => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'quote-product';
+            button.innerHTML = `<strong>${product.nombre}</strong><small>${product.codigo} · ${money(product.precio)} · ${product.stock} ${product.unidad}</small><span>Agregar</span>`;
+            button.onclick = () => add(product);
+            cards.append(button);
+        });
+        document.querySelector('[data-quote-empty]').hidden = cards.children.length > 0;
+    };
+    const add = (product, old = null) => {
+        const row = document.createElement('div');
+        const rowIndex = index++;
+        row.className = 'quote-line';
+        row.dataset.product = product.id;
+        row.innerHTML = `<div><strong>${product.nombre}</strong><small>${product.codigo} · stock actual ${product.stock}</small><input type="hidden" name="detalles[${rowIndex}][producto_id]" value="${product.id}"></div><select name="detalles[${rowIndex}][presentacion_id]" data-presentation><option value="">Unidad base · ${money(product.precio)}</option>${product.presentaciones.map(item => `<option value="${item.id}" data-price="${item.precio}" data-equivalence="${item.equivalencia}">${item.nombre} · ${item.equivalencia} ${product.unidad} · ${money(item.precio)}</option>`).join('')}</select><input name="detalles[${rowIndex}][cantidad]" data-qty type="number" min="${product.decimales ? '0.001' : '1'}" step="${product.decimales ? '0.001' : '1'}" value="${old?.cantidad || 1}" required><details><summary>Descuento</summary><select name="detalles[${rowIndex}][descuento_tipo]"><option value="monto">Lempiras</option><option value="porcentaje">%</option></select><input name="detalles[${rowIndex}][descuento_valor]" data-disc type="number" min="0" step="0.01" value="${old?.descuento || 0}"></details><output data-line-total>${money(product.precio)}</output><button type="button" data-remove>Quitar</button><small class="quote-stock-warning" data-warning></small>`;
+        lines.append(row);
+        if (old?.presentacion_id) row.querySelector('[data-presentation]').value = old.presentacion_id;
+        row.querySelectorAll('input,select').forEach(input => input.addEventListener('input', update));
+        row.querySelector('[data-remove]').onclick = () => { row.remove(); update(); };
+        update();
+    };
+    const update = () => {
+        let original = 0; let discount = 0;
+        lines.querySelectorAll('.quote-line').forEach(row => {
+            const product = catalog.find(item => String(item.id) === row.dataset.product);
+            const option = row.querySelector('[data-presentation]').selectedOptions[0];
+            const price = Number(option?.dataset.price || product.precio);
+            const quantity = Number(row.querySelector('[data-qty]').value || 0);
+            const gross = quantity * price; const value = Number(row.querySelector('[data-disc]').value || 0);
+            const type = row.querySelector('[data-disc]').previousElementSibling.value;
+            const lineDiscount = type === 'porcentaje' ? gross * value / 100 : value;
+            original += gross; discount += Math.min(lineDiscount, gross);
+            row.querySelector('[data-line-total]').textContent = money(gross - Math.min(lineDiscount, gross));
+            row.querySelector('[data-warning]').textContent = quantity * Number(option?.dataset.equivalence || 1) > product.stock ? 'Supera existencias actuales; se validará al vender.' : '';
+        });
+        const generalValue = Number(form.querySelector('[name="descuento_valor"]')?.value || 0);
+        const generalType = form.querySelector('[name="descuento_tipo"]')?.value;
+        const general = generalType === 'porcentaje' ? (original - discount) * generalValue / 100 : generalValue;
+        discount += Math.min(general, Math.max(0, original - discount));
+        document.querySelector('[data-quote-original]').textContent = money(original);
+        document.querySelector('[data-quote-discount]').textContent = money(discount);
+        document.querySelector('[data-quote-total]').textContent = money(Math.max(0, original - discount));
+    };
+    search?.addEventListener('input', render);
+    category?.addEventListener('change', render);
+    form.querySelectorAll('[name="descuento_valor"],[name="descuento_tipo"]').forEach(input => input.addEventListener('input', update));
+    render();
+    existing.forEach(item => { const product = catalog.find(entry => String(entry.id) === String(item.producto_id)); if (product) add(product, item); });
+    update();
+});
