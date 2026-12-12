@@ -14,11 +14,16 @@ use App\Http\Controllers\Api\VentaController;
 use App\Http\Controllers\Api\CajaController;
 use App\Http\Controllers\Api\CotizacionController;
 use App\Http\Controllers\Api\{NominaController,GastoController};
+use App\Http\Controllers\Api\CatalogoController;
+use App\Http\Controllers\Api\BusinessIntelligenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [TokenController::class, 'store'])
     ->middleware('throttle:auth.login')
     ->name('api.login');
+
+Route::get('/catalogo/{empresa}', [CatalogoController::class, 'publicIndex'])->middleware('throttle:public')->name('api.catalogo.public');
+Route::post('/catalogo/{empresa}/validar', [CatalogoController::class, 'validateSelection'])->middleware('throttle:public')->name('api.catalogo.validate');
 
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'throttle:api'])->group(function (): void {
     Route::get('/me', [TokenController::class, 'me'])->name('api.me');
@@ -29,6 +34,17 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin', 'throttle:api'])->prefix('empresa/configuracion')->name('api.business.configuration.')->group(function (): void {
     Route::get('/', [BusinessController::class, 'show'])->name('show');
     Route::post('/', [BusinessController::class, 'update'])->name('update');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin', 'throttle:api'])->prefix('catalogo')->name('api.catalogo.')->group(function (): void {
+    Route::get('/', [CatalogoController::class, 'settings'])->name('settings');
+    Route::patch('/estado', [CatalogoController::class, 'toggle'])->name('toggle');
+    Route::patch('/productos/visibilidad', [CatalogoController::class, 'bulkVisibility'])->name('visibility.bulk');
+    Route::patch('/productos/{producto}/visibilidad', [CatalogoController::class, 'visibility'])->whereNumber('producto')->name('visibility');
+});
+Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('inteligencia')->name('api.inteligencia.')->group(function (): void {
+    Route::get('/ganancias', [BusinessIntelligenceController::class, 'gains'])->name('gains');
+    Route::get('/analisis', [BusinessIntelligenceController::class, 'analysis'])->name('analysis');
+    Route::post('/simular', [BusinessIntelligenceController::class, 'simulate'])->name('simulate');
 });
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin', 'throttle:api'])->prefix('empleados')->name('api.empleados.')->group(function (): void {
     Route::get('/', [EmpleadoController::class, 'index'])->name('index'); Route::post('/', [EmpleadoController::class, 'store'])->name('store'); Route::get('/{empleado}', [EmpleadoController::class, 'show'])->name('show'); Route::get('/{empleado}/permisos', [EmpleadoController::class, 'permissions'])->name('permissions.show'); Route::put('/{empleado}', [EmpleadoController::class, 'update'])->name('update'); Route::patch('/{empleado}/estado', [EmpleadoController::class, 'state'])->name('state'); Route::delete('/{empleado}', [EmpleadoController::class, 'destroy'])->name('destroy'); Route::patch('/{empleado}/restaurar', [EmpleadoController::class, 'restore'])->name('restore'); Route::post('/{empleado}/cuenta', [EmpleadoController::class, 'account'])->name('account'); Route::patch('/{empleado}/cuenta/estado', [EmpleadoController::class, 'accountState'])->name('account.state'); Route::post('/{empleado}/cuenta/password', [EmpleadoController::class, 'resetPassword'])->name('account.password'); Route::put('/{empleado}/permisos', [EmpleadoController::class, 'updatePermissions'])->name('permissions');

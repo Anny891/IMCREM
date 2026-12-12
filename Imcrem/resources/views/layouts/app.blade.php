@@ -21,7 +21,16 @@
     <link rel="stylesheet" href="{{ asset('css/caja.css') }}">
     <link rel="stylesheet" href="{{ asset('css/business-config.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cotizaciones.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/inteligencia.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/inteligencia-charts.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/inteligencia-simulator.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/reports-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/simulator-simple.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sim-modern.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sim-premium.css') }}">
     <script src="{{ asset('js/caja.js') }}" defer></script>
+    <script src="{{ asset('js/sidebar-premium.js') }}" defer></script>
 </head>
 <body class="app-body">
     <div class="app-frame">

@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     toggle?.addEventListener('click', () => setSidebar(!sidebar?.classList.contains('is-open')));
     scrim?.addEventListener('click', () => setSidebar(false));
+    document.querySelectorAll('[data-nav-group]').forEach((group) => group.addEventListener('toggle', () => { if (!group.open) return; document.querySelectorAll('[data-nav-group]').forEach((other) => { if (other !== group) other.open = false; }); }));
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') setSidebar(false);
     });

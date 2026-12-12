@@ -11,6 +11,12 @@
         'categories' => 'M4 5h16v14H4zM8 9h8M8 13h5',
         'movements' => 'M5 5h14v14H5zM8 9h2m2 0h4M8 13h2m2 0h4M8 17h2',
         'adjustments' => 'M12 3v18M3 12h18M7 7l10 10M17 7 7 17',
+        'sales' => 'M4 5h16v14H4zM8 9h8M8 13h5',
+        'inventory' => 'M3 7h18M5 7v13h14V7M8 7V4h8v3M9 11h6',
+        'cash' => 'M3 6h18v12H3zM7 12h.01M17 12h.01M12 9v6',
+        'analysis' => 'M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-7',
+        'profits' => 'M5 18V9m5 9V5m5 13v-6m5 6H3M5 7l5-3 5 2 5-4',
+        'reports' => 'M6 3h9l4 4v14H6zM15 3v5h4M9 12h6m-6 4h6',
     ];
 @endphp
 

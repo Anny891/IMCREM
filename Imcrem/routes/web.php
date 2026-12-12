@@ -15,6 +15,8 @@ use App\Http\Controllers\Web\VentaController;
 use App\Http\Controllers\Web\CajaController;
 use App\Http\Controllers\Web\CotizacionController;
 use App\Http\Controllers\Web\PublicCotizacionController;
+use App\Http\Controllers\Web\CatalogoController;
+use App\Http\Controllers\Web\BusinessIntelligenceController;
 use App\Http\Controllers\Web\{NominaController,GastoController};
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +35,8 @@ Route::post('/logout', [SessionController::class, 'destroy'])
 
 Route::get('/cotizacion/{token}', [PublicCotizacionController::class, 'show'])->middleware('throttle:public')->name('cotizaciones.public');
 Route::post('/cotizacion/{token}/respuesta', [PublicCotizacionController::class, 'respond'])->middleware(['throttle:public'])->name('cotizaciones.public.respond');
+Route::get('/catalogo/{empresa}/marca/{marca}', [CatalogoController::class, 'publicBrand'])->middleware('throttle:public')->name('catalogo.public.brand');
+Route::get('/catalogo/{empresa}', [CatalogoController::class, 'publicIndex'])->middleware('throttle:public')->name('catalogo.public');
 
 Route::middleware(['auth', 'account.active', 'company.active'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -76,6 +80,21 @@ Route::middleware(['auth', 'account.active', 'company.active'])->group(function 
     Route::middleware('role:admin')->prefix('empresa/configuracion')->name('empresa.')->group(function (): void {
         Route::get('/', [BusinessController::class, 'edit'])->name('configuracion');
         Route::put('/', [BusinessController::class, 'update'])->name('configuracion.update');
+    });
+    Route::middleware('role:admin')->prefix('catalogo')->name('catalogo.')->group(function (): void {
+        Route::get('/', [CatalogoController::class, 'index'])->name('index');
+        Route::patch('/estado', [CatalogoController::class, 'toggle'])->name('toggle');
+        Route::patch('/productos/visibilidad', [CatalogoController::class, 'bulkVisibility'])->name('visibility.bulk');
+        Route::patch('/productos/{producto}/visibilidad', [CatalogoController::class, 'visibility'])->whereNumber('producto')->name('visibility');
+    });
+    Route::middleware('role:admin,empleado')->prefix('inteligencia')->name('inteligencia.')->group(function (): void {
+        Route::get('/ganancias', [BusinessIntelligenceController::class, 'gains'])->name('gains');
+        Route::get('/analisis', [BusinessIntelligenceController::class, 'analysis'])->name('analysis');
+        Route::get('/simulador', [BusinessIntelligenceController::class, 'simulator'])->name('simulator');
+        Route::get('/recomendaciones', [BusinessIntelligenceController::class, 'recommendations'])->name('recommendations');
+        Route::get('/reportes', [BusinessIntelligenceController::class, 'reports'])->name('reports');
+        Route::get('/reportes/pdf', [BusinessIntelligenceController::class, 'exportPdf'])->name('reports.pdf');
+        Route::get('/reportes/excel', [BusinessIntelligenceController::class, 'exportExcel'])->name('reports.excel');
     });
 
     Route::middleware('role:admin')->prefix('empleados')->name('empleados.')->group(function (): void {
