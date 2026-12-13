@@ -17,8 +17,13 @@ class EnsurePermission
     {
         $usuario = $request->attributes->get('current_user') ?? $request->user();
 
-        return $usuario !== null && $this->permisos->tienePermiso($usuario, $codigo)
-            ? $next($request)
-            : response()->json(['message' => 'No tienes permiso para realizar esta acción.'], 403);
+        if ($usuario !== null && $this->permisos->tienePermiso($usuario, $codigo)) {
+            return $next($request);
+        }
+
+        $message = 'No tienes permiso para realizar esta acción.';
+        return $request->is('api/*') || $request->expectsJson()
+            ? response()->json(['message' => $message], 403)
+            : response()->view('errors.403', ['message' => $message], 403);
     }
 }

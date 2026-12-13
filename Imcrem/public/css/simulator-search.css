@@ -1,0 +1,22 @@
+.sim-product-search {
+    width: 100%;
+    min-height: 2.65rem;
+    margin-bottom: .45rem;
+    padding: .55rem .75rem;
+    border: 1px solid #dbe4f0;
+    border-radius: .65rem;
+    color: #172554;
+    background: #f8fbff;
+    outline: 0;
+    font-size: .8rem;
+}
+.sim-product-search:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .1); background: #fff; }
+.sim-product-search__empty { display: block; margin: .25rem 0 .5rem; color: #64748b; font-size: .72rem; }
+.sim-product-picker { position: relative; }
+.sim-product-picker__trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2.65rem; padding: .55rem .75rem; border: 1px solid #dbe4f0; border-radius: .65rem; color: #172554; background: #fff; text-align: left; cursor: pointer; }
+.sim-product-picker__trigger:focus,.sim-product-picker__trigger[aria-expanded="true"] { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+.sim-product-picker__chevron { color: #2563eb; font-size: 1.1rem; }
+.sim-product-picker__panel { position: absolute; z-index: 70; top: calc(100% + .35rem); right: 0; left: 0; padding: .55rem; border: 1px solid #bfdbfe; border-radius: .75rem; background: #fff; box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+.sim-product-picker__options { display: grid; max-height: 13rem; overflow-y: auto; gap: .15rem; }
+.sim-product-picker__option { width: 100%; padding: .6rem .7rem; border: 0; border-radius: .45rem; color: #172554; background: #fff; text-align: left; cursor: pointer; }
+.sim-product-picker__option:hover,.sim-product-picker__option:focus { color: #1d4ed8; background: #eff6ff; outline: 0; }

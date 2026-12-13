@@ -16,7 +16,7 @@ final class DemoCompanySeeder
     {
         if ($e->trashed() || !$e->estado) return false;
         $counts = [
-            'empleados'=>5,'usuarios'=>5,'categorias'=>6,'productos'=>30,'presentaciones'=>15,
+            'empleados'=>5,'usuarios'=>6,'categorias'=>6,'productos'=>30,'presentaciones'=>15,
             'proveedores'=>5,'clientes'=>15,'compras'=>20,'ventas'=>$d['sales'],'cotizaciones'=>10,
             'nominas'=>6,'gastos'=>15,'cajas'=>$d['cash']?4:0,
         ];
@@ -44,17 +44,17 @@ final class DemoCompanySeeder
 
     public static function people(Empresa $e, array $d, string $password, int $actor): void
     {
-        $base=$d['key']; $users=[]; $names=['Ana López','Bruno Martínez','Carla Reyes','Diego Flores','Elena Cruz'];
+        $base=$d['key']; $employeeUsers=[]; $names=['Ana López','Bruno Martínez','Carla Reyes','Diego Flores','Elena Cruz'];
         $cargos=['Vendedor/Cajero','Encargado de inventario','Encargado de compras','Contador','Otro'];
         $adminUsername='admin_'.$base; $adminEmail=$adminUsername.'@example.com';
         if (User::withTrashed()->where(fn($q)=>$q->where('username',$adminUsername)->orWhere('email',$adminEmail))->exists()) throw new LogicException("El usuario demo {$adminUsername} ya existe fuera de una carga completa.");
-        $admin=new User; $admin->forceFill(['empresa_id'=>$e->id,'name'=>$d['name'].' Admin','username'=>$adminUsername,'email'=>$adminEmail,'password'=>Hash::make($password),'rol'=>'admin','estado'=>true,'created_by'=>$actor]); $admin->saveQuietly(); $users[]=$admin;
-        foreach (array_slice($names,0,4) as $i=>$name) {
+        $admin=new User; $admin->forceFill(['empresa_id'=>$e->id,'name'=>$d['name'].' Admin','username'=>$adminUsername,'email'=>$adminEmail,'password'=>Hash::make($password),'rol'=>'admin','estado'=>true,'created_by'=>$actor]); $admin->saveQuietly();
+        foreach ($names as $i=>$name) {
             $suffix=$base.'-'.($i+1); $username='demo_'.$suffix; $email=$username.'@example.com';
             if (User::withTrashed()->where(fn($q)=>$q->where('username',$username)->orWhere('email',$email))->exists()) throw new LogicException("El usuario demo {$username} ya existe fuera de una carga completa.");
-            $u=new User; $u->forceFill(['empresa_id'=>$e->id,'name'=>$name,'username'=>$username,'email'=>$email,'password'=>Hash::make($password),'rol'=>'empleado','estado'=>true,'created_by'=>$actor]); $u->saveQuietly(); $users[]=$u;
+            $u=new User; $u->forceFill(['empresa_id'=>$e->id,'name'=>$name,'username'=>$username,'email'=>$email,'password'=>Hash::make($password),'rol'=>'empleado','estado'=>true,'created_by'=>$actor]); $u->saveQuietly(); $employeeUsers[]=$u;
         }
-        foreach ($names as $i=>$name) { $emp=new Empleado; $emp->forceFill(['empresa_id'=>$e->id,'user_id'=>$users[$i]->id??null,'dni'=>'08011999'.str_pad((string)($i+1).($d['cash']?'1':'2'),5,'0',STR_PAD_LEFT),'nombre'=>$name,'telefono'=>'9888'.str_pad((string)($i+1),4,'0',STR_PAD_LEFT),'email'=>$users[$i]->email??null,'direccion'=>'Zona demo','cargo'=>$cargos[$i],'fecha_contratacion'=>'2026-01-05','salario_base'=>[8500,9000,9500,12000,7000][$i],'frecuencia_pago'=>['semanal','quincenal','mensual','mensual','mensual'][$i],'estado'=>true,'created_by'=>$actor]); $emp->saveQuietly(); }
+        foreach ($names as $i=>$name) { $emp=new Empleado; $emp->forceFill(['empresa_id'=>$e->id,'user_id'=>$employeeUsers[$i]->id,'dni'=>'08011999'.str_pad((string)($i+1).($d['cash']?'1':'2'),5,'0',STR_PAD_LEFT),'nombre'=>$name,'telefono'=>'9888'.str_pad((string)($i+1),4,'0',STR_PAD_LEFT),'email'=>$employeeUsers[$i]->email,'direccion'=>'Zona demo','cargo'=>$cargos[$i],'fecha_contratacion'=>'2026-01-05','salario_base'=>[8500,9000,9500,12000,7000][$i],'frecuencia_pago'=>['semanal','quincenal','mensual','mensual','mensual'][$i],'estado'=>true,'created_by'=>$actor]); $emp->saveQuietly(); }
         for($i=1;$i<=15;$i++){ $c=new Cliente; $c->forceFill(['empresa_id'=>$e->id,'nombre'=>($base==='dulceria'?'Cliente Dulce ':'Cliente Papel ').$i,'dni'=>'08011998'.str_pad((string)$i,5,'0',STR_PAD_LEFT),'telefono'=>'9777'.str_pad((string)$i,4,'0',STR_PAD_LEFT),'email'=>'cliente'.$i.'-'.$base.'@example.com','direccion'=>'Colonia demo','clasificacion'=>['regular','frecuente','exclusivo'][$i%3],'estado'=>true,'created_by'=>$actor]); $c->saveQuietly(); }
         for($i=1;$i<=5;$i++){ $p=new Proveedor; $p->forceFill(['empresa_id'=>$e->id,'nombre_comercial'=>($base==='dulceria'?'Distribuidora Dulce ':'Suministros Creativos ').$i,'rtn'=>'08011997'.str_pad((string)$i,6,'0',STR_PAD_LEFT),'contacto'=>'Contacto demo '.$i,'telefono'=>'9666'.str_pad((string)$i,4,'0',STR_PAD_LEFT),'email'=>'proveedor'.$i.'-'.$base.'@example.com','direccion'=>'Parque industrial demo','estado'=>true,'created_by'=>$actor]); $p->saveQuietly(); }
     }

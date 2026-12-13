@@ -16,7 +16,7 @@ class EnsureModuleEnabled
         $modulo = Modulo::withTrashed()->where('codigo', $codigo)->first();
 
         if ($modulo === null || $modulo->trashed() || ! (bool) $modulo->estado) {
-            return response()->json(['message' => 'El módulo no está disponible.'], 403);
+            return $this->denied($request, 'El módulo no está disponible.');
         }
 
         if ($usuario?->rol === 'superadmin' && $codigo === 'superadministracion') {
@@ -32,8 +32,9 @@ class EnsureModuleEnabled
                 ->where('habilitado', true)
                 ->exists();
 
-        return $habilitado
-            ? $next($request)
-            : response()->json(['message' => 'El módulo no está habilitado para esta empresa.'], 403);
+        return $habilitado ? $next($request) : $this->denied($request, 'El módulo no está habilitado para esta empresa.');
     }
+
+    private function denied(Request $request, string $message): Response
+    { return $request->is('api/*') || $request->expectsJson() ? response()->json(['message' => $message], 403) : response()->view('errors.403', compact('message'), 403); }
 }

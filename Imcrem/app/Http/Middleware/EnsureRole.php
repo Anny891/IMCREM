@@ -13,7 +13,10 @@ class EnsureRole
         $usuario = $request->attributes->get('current_user') ?? $request->user();
 
         if ($usuario === null || ! in_array($usuario->rol, $roles, true)) {
-            return response()->json(['message' => 'No tienes autorización para esta área.'], 403);
+            $message = 'No tienes autorización para esta área.';
+            return $request->is('api/*') || $request->expectsJson()
+                ? response()->json(['message' => $message], 403)
+                : response()->view('errors.403', ['message' => $message], 403);
         }
 
         return $next($request);

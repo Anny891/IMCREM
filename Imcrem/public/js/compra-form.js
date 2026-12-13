@@ -34,6 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const add = () => { const row = template.content.cloneNode(true).firstElementChild; rows.append(row); bind(row); }; form.querySelector('[data-purchase-add]')?.addEventListener('click', add); add();
         document.addEventListener('click', (event) => { if (!event.target.closest('[data-product-picker]')) closePickers(); }); document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePickers(); });
-        form.addEventListener('submit', (event) => { refresh(); if (!JSON.parse(details.value || '[]').length) { event.preventDefault(); window.alert('Agrega al menos un producto a la compra.'); } else if (!window.confirm('¿Confirmar esta compra y actualizar existencias?')) event.preventDefault(); });
+        form.addEventListener('submit', (event) => { refresh(); if (!JSON.parse(details.value || '[]').length) { event.preventDefault(); window.alert('Agrega al menos un producto a la compra.'); } else if (form.dataset.confirming !== 'true') { event.preventDefault(); form.dataset.confirm = '¿Confirmar esta compra y actualizar existencias?'; form.dataset.confirmTitle = 'Confirmar compra'; form.dataset.confirmAction = 'Confirmar compra'; form.dataset.confirmCancel = 'Compra cancelada. No se actualizaron existencias.'; } });
     });
 });

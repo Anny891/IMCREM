@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="{{ asset('css/simulator-simple.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sim-modern.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sim-premium.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/simulator-search.css') }}">
     <link rel="stylesheet" href="{{ asset('css/confirm-modal.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nomina-actions.css') }}">
     <script src="{{ asset('js/caja.js') }}" defer></script>
