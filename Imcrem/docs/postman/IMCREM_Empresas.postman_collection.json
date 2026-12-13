@@ -1,6 +1,6 @@
 {
   "info": {"name": "IMCREM - Empresas", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
-  "variable": [{"key": "base_url", "value": "http://127.0.0.1:8000"}, {"key": "token", "value": "REEMPLAZAR_CON_TOKEN_DE_PRUEBA"}, {"key": "empresa_id", "value": "1"}],
+  "variable": [{"key": "base_url", "value": "http://127.0.0.1:8000"}, {"key": "token", "value": ""}, {"key": "empresa_id", "value": ""}],
   "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
   "item": [
     {"name": "Listar empresas", "request": {"method": "GET", "url": "{{base_url}}/api/empresas?q=comercio&estado=1"}},

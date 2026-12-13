@@ -1,6 +1,6 @@
 {
   "info": {"name":"IMCREM - Caja","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
-  "variable": [{"key":"base_url","value":"http://127.0.0.1:8000/api"},{"key":"token","value":""},{"key":"caja_id","value":"1"}],
+  "variable": [{"key":"base_url","value":"http://127.0.0.1:8000/api"},{"key":"token","value":""},{"key":"caja_id","value":""}],
   "item": [
     {"name":"Consultar caja abierta","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/caja","host":["{{base_url}}"],"path":["caja"]}}},
     {"name":"Historial de cajas","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{base_url}}/caja/historial?estado=cerrada","host":["{{base_url}}"],"path":["caja","historial"],"query":[{"key":"estado","value":"cerrada"}]}}},

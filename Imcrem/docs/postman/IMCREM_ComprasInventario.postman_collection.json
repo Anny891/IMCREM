@@ -1,17 +1,134 @@
 {
-  "info": { "name": "IMCREM - Compras e inventario", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
-  "variable": [{ "key": "base_url", "value": "http://127.0.0.1:8000/api" }, { "key": "token", "value": "" }],
+  "info": {
+    "name": "IMCREM - Compras e inventario",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "categoria_id", "value": "" },
+    { "key": "producto_id", "value": "" },
+    { "key": "proveedor_id", "value": "" },
+    { "key": "compra_id", "value": "" }
+  ],
   "item": [
-    { "name": "Productos", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos" } },
-    { "name": "Crear producto", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos" } },
-    { "name": "Presentaciones", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos/1/presentaciones" } },
-    { "name": "Categorías", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/categorias" } },
-    { "name": "Crear categoría", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/categorias" } },
-    { "name": "Proveedores", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/proveedores" } },
-    { "name": "Crear proveedor", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/proveedores" } },
-    { "name": "Compras", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/compras" } },
-    { "name": "Registrar compra", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/compras" } },
-    { "name": "Anular compra", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/compras/1/anular" } },
-    { "name": "Ajustar existencias", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos/1/ajuste" } }
+    {
+      "name": "Productos",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/inventario/productos"
+      }
+    },
+    {
+      "name": "Crear producto",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoria_id\": {{categoria_id}},\n  \"codigo\": \"POSTMAN-PRODUCTO\",\n  \"nombre\": \"Producto de prueba\",\n  \"unidad_medida\": \"Unidad\",\n  \"precio_venta\": 10\n}"
+        },
+        "url": "{{base_url}}/inventario/productos"
+      }
+    },
+    {
+      "name": "Presentaciones",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/inventario/productos/{{producto_id}}/presentaciones"
+      }
+    },
+    {
+      "name": "Categorías",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/inventario/categorias"
+      }
+    },
+    {
+      "name": "Crear categoría",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Categoría de prueba\"\n}" },
+        "url": "{{base_url}}/inventario/categorias"
+      }
+    },
+    {
+      "name": "Proveedores",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/inventario/proveedores"
+      }
+    },
+    {
+      "name": "Crear proveedor",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre_comercial\": \"Proveedor de prueba\",\n  \"telefono\": \"99999999\"\n}" },
+        "url": "{{base_url}}/inventario/proveedores"
+      }
+    },
+    {
+      "name": "Compras",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/inventario/compras"
+      }
+    },
+    {
+      "name": "Registrar compra",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"proveedor_id\": {{proveedor_id}},\n  \"fecha\": \"2026-12-11\",\n  \"metodo_pago\": \"efectivo\",\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"costo\": 10}]\n}"
+        },
+        "url": "{{base_url}}/inventario/compras"
+      }
+    },
+    {
+      "name": "Anular compra",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"motivo_anulacion\":\"Error de registro\"}" },
+        "url": "{{base_url}}/inventario/compras/{{compra_id}}/anular"
+      }
+    },
+    {
+      "name": "Ajustar existencias",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"tipo_movimiento\": \"ajuste_entrada\",\n  \"cantidad\": 1,\n  \"motivo\": \"Conteo físico\"\n}" },
+        "url": "{{base_url}}/inventario/productos/{{producto_id}}/ajuste"
+      }
+    }
   ]
 }
