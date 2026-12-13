@@ -17,3 +17,61 @@
 .pos-cart .pos-line { grid-template-columns: minmax(8rem,1.35fr) minmax(7rem,1fr) 4.5rem auto auto; padding: .8rem; border: 1px solid #DBEAFE; border-radius: 12px; background: #FBFDFF; box-shadow: 0 3px 10px rgba(15, 23, 42, .035); }.pos-line__name { gap: .2rem; }.pos-line output { font-size: .88rem; }.pos-cart .pos-discount { border-color: #DBEAFE; background: #F8FBFF; }.pos-cart .pos-discount summary { color: #1E3A8A; font-size: .76rem; }.pos-cart .pos-summary { margin: 0; padding: 1rem; border-color: #BFDBFE; background: linear-gradient(145deg, #F8FBFF, #EAF3FF); }.pos-cart .pos-summary__total { padding-top: .75rem; border-top-color: #BFDBFE; }.pos-cart .pos-summary__total strong { color: #1D4ED8; font-size: 1.7rem; }.pos-cart > .form-field:not([hidden]) { margin: 0; padding: .7rem .85rem; border: 1px solid #DBEAFE; border-radius: 10px; background: #F8FBFF; }.pos-cart > [data-pos-submit] { min-height: 3.2rem; margin-top: .15rem; border-radius: 11px; box-shadow: 0 8px 18px rgba(37, 99, 235, .2); font-size: .92rem; }
 @media(max-width:900px){.pos-insights{grid-template-columns:1fr}.pos-cart{padding:1rem!important}}@media(max-width:620px){.pos-payment-summary{justify-content:center}.pos-cart .pos-line{grid-template-columns:1fr 1fr}.pos-cart .pos-line__name{grid-column:1/-1}.pos-cart .pos-line output{justify-self:end}}
 .pos-cart [data-pos-empty-cart]::before { display: none; }
+
+/* Venta actual: la línea se adapta al ancho de la tarjeta y nunca fuerza scroll horizontal. */
+.pos-cart,
+.pos-cart .pos-lines,
+.pos-cart .pos-line { min-width: 0; }
+.pos-cart .pos-lines { overflow-x: hidden; padding-right: .1rem; }
+.pos-cart .pos-line {
+    grid-template-columns: minmax(0, 1fr) minmax(5.4rem, .62fr);
+    gap: .7rem;
+    align-items: end;
+}
+.pos-cart .pos-line__name { grid-column: 1 / -1; min-width: 0; }
+.pos-cart .pos-line__name strong,
+.pos-cart .pos-line__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-cart .pos-line .form-field,
+.pos-cart .pos-line .form-field select,
+.pos-cart .pos-line .form-field input { min-width: 0; }
+.pos-cart .pos-line .form-field select,
+.pos-cart .pos-line .form-field input { padding-inline: .55rem; font-size: .76rem; }
+.pos-cart .pos-line .pos-discount {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+.pos-cart .pos-line .pos-discount[open] {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) minmax(5rem, .72fr);
+    align-items: center;
+    gap: .55rem;
+}
+.pos-cart .pos-line .pos-discount[open] summary { grid-column: 1 / -1; }
+.pos-cart .pos-line .pos-discount select,
+.pos-cart .pos-line .pos-discount input { min-width: 0; margin: 0; }
+.pos-cart .pos-line output {
+    grid-column: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+.pos-cart .pos-line > [data-remove] {
+    grid-column: 2;
+    justify-self: end;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pos-cart .pos-summary span { min-width: 0; gap: 1rem; }
+.pos-cart .pos-summary span strong { flex: 0 0 auto; text-align: right; }
+
+@media (max-width: 520px) {
+    .pos-cart .pos-line { grid-template-columns: 1fr; }
+    .pos-cart .pos-line__name,
+    .pos-cart .pos-line .pos-discount,
+    .pos-cart .pos-line output,
+    .pos-cart .pos-line > [data-remove] { grid-column: 1; }
+    .pos-cart .pos-line output { justify-self: stretch; padding-top: .15rem; text-align: right; }
+    .pos-cart .pos-line > [data-remove] { justify-self: stretch; width: 100%; }
+}
