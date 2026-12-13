@@ -1,0 +1,24 @@
+{
+  "info": { "name": "IMCREM - Compras e inventario", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "base_url", "value": "http://127.0.0.1:8000/api" }, { "key": "token", "value": "" }],
+  "item": [
+    { "name": "Productos", "item": [
+      { "name": "Listar productos", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos" } },
+      { "name": "Crear producto", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"categoria_id\":1,\"codigo\":\"P-001\",\"nombre\":\"Producto\",\"unidad_medida\":\"unidad\",\"precio_venta\":10}" }, "url": "{{base_url}}/inventario/productos" } },
+      { "name": "Presentaciones", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/productos/1/presentaciones" } },
+      { "name": "Crear presentación", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Caja\",\"unidades_equivalentes\":24,\"precio_venta\":240}" }, "url": "{{base_url}}/inventario/productos/1/presentaciones" } }
+    ] },
+    { "name": "Catálogos", "item": [
+      { "name": "Listar categorías", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/categorias" } },
+      { "name": "Crear categoría", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Abarrotes\"}" }, "url": "{{base_url}}/inventario/categorias" } },
+      { "name": "Listar proveedores", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/proveedores" } },
+      { "name": "Crear proveedor", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre_comercial\":\"Proveedor\",\"telefono\":\"99999999\"}" }, "url": "{{base_url}}/inventario/proveedores" } }
+    ] },
+    { "name": "Compras", "item": [
+      { "name": "Listar compras", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/inventario/compras" } },
+      { "name": "Registrar compra", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"proveedor_id\":1,\"fecha\":\"2026-12-11\",\"metodo_pago\":\"efectivo\",\"detalles\":[{\"producto_id\":1,\"cantidad\":2,\"costo\":10}]}" }, "url": "{{base_url}}/inventario/compras" } },
+      { "name": "Anular compra", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"motivo_anulacion\":\"Error de registro\"}" }, "url": "{{base_url}}/inventario/compras/1/anular" } },
+      { "name": "Ajustar existencias", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"tipo_movimiento\":\"ajuste_entrada\",\"cantidad\":1,\"motivo\":\"Conteo físico\"}" }, "url": "{{base_url}}/inventario/productos/1/ajuste" } }
+    ] }
+  ]
+}
