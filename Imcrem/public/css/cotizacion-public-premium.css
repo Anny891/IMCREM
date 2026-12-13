@@ -1,0 +1,54 @@
+.quote-public {
+    background:linear-gradient(145deg,#f7fbff 0%,#eef5ff 52%,#f8fafc 100%);
+}
+.quote-public header {
+    align-items:center;
+    gap:1.25rem;
+    margin-bottom:1.25rem;
+    padding:1.15rem 1.35rem;
+    border:1px solid #dbeafe;
+    border-radius:18px;
+    background:rgba(255,255,255,.84);
+    box-shadow:0 10px 25px rgba(30,58,138,.07);
+}
+.quote-public header .brand-mark {
+    display:grid;
+    flex:0 0 4.25rem;
+    place-items:center;
+    width:4.25rem;
+    height:4.25rem;
+    border:0;
+    border-radius:16px;
+    color:#fff;
+    background:linear-gradient(145deg,#172554,#2563eb);
+    box-shadow:0 8px 18px rgba(37,99,235,.2);
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:.08em;
+}
+.quote-public header > div:last-child {
+    min-width:0;
+    padding-left:1.25rem;
+    border-left:1px solid #dbe4f0;
+}
+.quote-public header h1 {
+    margin:0;
+    color:#172554;
+    font-size:clamp(1.35rem,3vw,2rem);
+    letter-spacing:-.035em;
+    line-height:1.1;
+}
+.quote-public header p { margin:.4rem 0 0; color:#64748b; font-size:.82rem; }
+.quote-public .public-card {
+    border:1px solid #e1eaf6;
+    box-shadow:0 18px 42px rgba(30,58,138,.1);
+}
+.quote-public .data-table { min-width:0; }
+.quote-public .data-table th,
+.quote-public .data-table td { padding:.85rem .7rem; }
+@media(max-width:620px) {
+    .quote-public header { align-items:flex-start; padding:1rem; }
+    .quote-public header .brand-mark { flex-basis:3.35rem; width:3.35rem; height:3.35rem; border-radius:12px; font-size:.62rem; }
+    .quote-public header > div:last-child { padding-left:.9rem; }
+    .quote-public .data-table { min-width:42rem; }
+}

@@ -5,13 +5,15 @@ namespace App\Http\Requests\Empresa;
 use App\Support\EmpresaRubros;
 use App\Support\HondurasCatalog;
 use Illuminate\Validation\Rule;
+use App\Http\Requests\Concerns\SpanishIdentifierMessages;
 
 trait ValidatesEmpresaData
 {
+    use SpanishIdentifierMessages;
     protected function prepareForValidation(): void
     {
         $data = [];
-        foreach (['telefono', 'whatsapp'] as $field) { if ($this->has($field)) { $value = preg_replace('/\D+/', '', (string) $this->input($field)); $data[$field] = str_starts_with($value, '504') && strlen($value) === 11 ? substr($value, 3) : $value; } }
+        foreach (['telefono', 'whatsapp'] as $field) { if ($this->has($field)) { $value = trim((string) $this->input($field)); if (preg_match('/^[+\d\s-]+$/', $value)) { $digits = preg_replace('/\D/', '', $value); if (strlen($digits) === 8) { $value = $digits; } if (strlen($digits) === 11 && str_starts_with($digits, '504')) { $value = substr($digits, 3); } } $data[$field] = $value; } }
         $this->merge($data);
     }
 

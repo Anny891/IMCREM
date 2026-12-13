@@ -16,6 +16,8 @@
     <script src="{{ asset('js/inventario-form.js') }}" defer></script>
     <script src="{{ asset('js/compra-form.js') }}" defer></script>
     <script src="{{ asset('js/ventas-form.js') }}" defer></script>
+    <script src="{{ asset('js/client-selector.js') }}" defer></script>
+    <script src="{{ asset('js/numeric-fields.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/inventory-nav.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pos.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sales-history.css') }}">

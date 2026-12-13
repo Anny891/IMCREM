@@ -33,6 +33,7 @@ Route::post('/logout', [SessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+Route::get('/cotizacion/{token}/pdf', [PublicCotizacionController::class, 'pdf'])->middleware('throttle:public')->name('cotizaciones.public.pdf');
 Route::get('/cotizacion/{token}', [PublicCotizacionController::class, 'show'])->middleware('throttle:public')->name('cotizaciones.public');
 Route::post('/cotizacion/{token}/respuesta', [PublicCotizacionController::class, 'respond'])->middleware(['throttle:public'])->name('cotizaciones.public.respond');
 Route::get('/catalogo/{empresa}/marca/{marca}', [CatalogoController::class, 'publicBrand'])->middleware('throttle:public')->name('catalogo.public.brand');

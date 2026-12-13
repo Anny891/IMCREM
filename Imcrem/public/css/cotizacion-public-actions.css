@@ -1,0 +1,40 @@
+.quote-public .public-card > a[href*="wa.me"] {
+    margin-top:1.25rem;
+    border-color:#16a34a;
+    color:#fff;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    box-shadow:0 7px 16px rgba(22,163,74,.18);
+}
+.quote-public .public-card > a[href*="wa.me"]:hover {
+    background:#15803d;
+}
+.quote-public .public-card > button[onclick="print()"] {
+    margin-top:1.25rem;
+    margin-left:.55rem;
+    border-color:#dbe4f0;
+    color:#172554;
+    background:#f8fbff;
+}
+.quote-public .public-card > button[onclick="print()"]:hover {
+    border-color:#bfdbfe;
+    background:#eff6ff;
+}
+.quote-public .public-card > a.button--pdf {
+    margin-top:1.25rem;
+    margin-left:.55rem;
+    border-color:#fecaca;
+    color:#b91c1c;
+    background:#fff5f5;
+}
+.quote-public .public-card > a.button--pdf:hover {
+    border-color:#fca5a5;
+    background:#fef2f2;
+}
+@media(max-width:620px) {
+    .quote-public .public-card > a[href*="wa.me"],
+    .quote-public .public-card > button[onclick="print()"],
+    .quote-public .public-card > a.button--pdf {
+        width:100%;
+        margin-left:0;
+    }
+}

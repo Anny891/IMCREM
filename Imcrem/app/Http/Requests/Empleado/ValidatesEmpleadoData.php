@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Empleado;
 
 use Illuminate\Validation\Rule;
+use App\Http\Requests\Concerns\SpanishIdentifierMessages;
 
 trait ValidatesEmpleadoData
 {
+    use SpanishIdentifierMessages;
     protected function cargoOptions(): array
     {
         return ['Vendedor/Cajero', 'Encargado de inventario', 'Encargado de compras', 'Contador', 'Otro'];
@@ -13,8 +15,12 @@ trait ValidatesEmpleadoData
 
     protected function prepareForValidation(): void
     {
-        $phone = preg_replace('/\D+/', '', (string) $this->input('telefono'));
-        if (str_starts_with($phone, '504')) { $phone = substr($phone, 3); }
+        $phone = trim((string) $this->input('telefono'));
+        if (preg_match('/^[+\d\s-]+$/', $phone)) {
+            $digits = preg_replace('/\D/', '', $phone);
+            if (strlen($digits) === 8) { $phone = $digits; }
+            if (strlen($digits) === 11 && str_starts_with($digits, '504')) { $phone = substr($digits, 3); }
+        }
         $this->merge(['telefono' => $phone]);
     }
 

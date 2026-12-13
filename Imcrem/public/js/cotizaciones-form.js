@@ -7,6 +7,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const lines = document.querySelector('[data-quote-lines]');
     const search = document.querySelector('[data-quote-search]');
     const category = document.querySelector('[data-quote-category]');
+    const clients = JSON.parse(document.querySelector('[data-quote-clients]')?.textContent || '[]');
+    const clientSelect = form.querySelector('[data-select-name="cliente_id"]');
+    const phone = form.querySelector('[name="telefono_cliente"]');
+    const rtn = form.querySelector('[name="rtn_cliente"]');
     let index = 0;
     const money = value => `L ${Number(value || 0).toFixed(2)}`;
     const productMatches = () => {
@@ -16,6 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const text = [product.nombre, product.codigo, product.marca].join(' ').toLocaleLowerCase();
             return (!term || text.includes(term)) && (!categoryId || String(product.categoria_id) === categoryId);
         });
+    };
+    const syncClientData = () => {
+        const clientId = clientSelect?.querySelector('[data-select-value]')?.value || '';
+        const client = clients.find(item => String(item.id) === String(clientId));
+        if (phone) phone.value = client?.telefono || '';
+        if (rtn) rtn.value = client?.rtn || '';
     };
     const render = () => {
         cards.innerHTML = '';
@@ -65,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     search?.addEventListener('input', render);
     category?.addEventListener('change', render);
+    clientSelect?.addEventListener('change', syncClientData);
     form.querySelectorAll('[name="descuento_valor"],[name="descuento_tipo"]').forEach(input => input.addEventListener('input', update));
     render();
     existing.forEach(item => { const product = catalog.find(entry => String(entry.id) === String(item.producto_id)); if (product) add(product, item); });

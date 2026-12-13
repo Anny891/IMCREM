@@ -1,4 +1,4 @@
-.quotes-heading { align-items: flex-end; margin-bottom: 1.25rem; }
+.quotes-heading { align-items: center; margin-bottom: 1.25rem; }
 .quotes-heading .button { min-height: 2.75rem; box-shadow: 0 8px 18px rgba(37, 99, 235, .18); }
 .quotes-indicators { gap: .85rem; margin-bottom: 1.15rem; }
 .quotes-indicators .quote-metric { display: flex; align-items: center; gap: .8rem; min-height: 5.6rem; padding: .9rem 1rem; border: 1px solid #dbeafe; border-radius: 16px; background: linear-gradient(145deg, #fff, #f8fbff); box-shadow: 0 8px 22px rgba(30, 58, 138, .055); }

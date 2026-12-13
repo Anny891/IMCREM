@@ -8,6 +8,8 @@
     <title>{{ $q->numero_cotizacion }} · {{ $q->empresa->nombre }}</title>
     <link rel="stylesheet" href="{{ asset('css/imcrem.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cotizaciones.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cotizacion-public-premium.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/cotizacion-public-actions.css') }}?v=1">
 </head>
 <body class="quote-public">
 <main>
@@ -40,7 +42,8 @@
             </div>
         @endif
         @if($q->public_whatsapp)<a class="button button--ghost" href="https://wa.me/504{{ preg_replace('/\D+/', '', $q->public_whatsapp) }}?text={{ rawurlencode('Hola, deseo consultar la cotización '.$q->numero_cotizacion) }}" target="_blank">Contactar por WhatsApp</a>@endif
-        <button class="button button--ghost" onclick="print()">Imprimir / Guardar PDF</button>
+        <button class="button button--ghost" onclick="print()">Imprimir</button>
+        <a class="button button--pdf" href="{{ route('cotizaciones.public.pdf', $q->token_publico) }}">Descargar PDF</a>
     </section>
 </main>
 </body>

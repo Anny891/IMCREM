@@ -1,6 +1,6 @@
 <x-app-layout title="Cotizaciones" :breadcrumbs="['Ventas','Cotizaciones']">
 <link rel="stylesheet" href="{{ asset('css/cotizaciones-index.css') }}?v=2">
-<div class="page-heading quotes-heading"><div><span class="eyebrow">Ventas comerciales</span><h2>Cotizaciones</h2><p>Propuestas comerciales vigentes de tu empresa.</p></div><a class="button button--primary" href="{{ route('cotizaciones.create') }}">＋ Nueva cotización</a></div>
+<div class="page-heading quotes-heading"><div><span class="eyebrow">Ventas comerciales</span><h2>Cotizaciones</h2></div><a class="button button--primary" href="{{ route('cotizaciones.create') }}">＋ Nueva cotización</a></div>
 <section class="quote-indicators quotes-indicators">
     <div class="quote-metric quote-metric--pending"><span class="quote-metric__icon"><x-app.nav-icon name="quotes" /></span><span><small>Pendientes</small><strong>{{ $indicators['pendiente'] }}</strong></span></div>
     <div class="quote-metric quote-metric--accepted"><span class="quote-metric__icon"><x-app.nav-icon name="sales" /></span><span><small>Aceptadas</small><strong>{{ $indicators['aceptada'] }}</strong></span></div>
