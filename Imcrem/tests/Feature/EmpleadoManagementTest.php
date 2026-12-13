@@ -83,7 +83,7 @@ class EmpleadoManagementTest extends TestCase
     {
         $employee = Empleado::forceCreate(['empresa_id' => $this->empresa->id, 'dni' => '0801199012345', 'nombre' => 'Empleado Perfil', 'telefono' => '99999999', 'cargo' => 'Auxiliar', 'fecha_contratacion' => '2026-01-10', 'salario_base' => 1000, 'frecuencia_pago' => 'mensual', 'estado' => true]);
         $user = User::factory()->create(['empresa_id' => $this->empresa->id, 'rol' => 'empleado', 'estado' => true]); $employee->forceFill(['user_id' => $user->id])->save();
-        $this->actingAs($this->admin)->put(route('empleados.permissions', $employee->id), ['perfil' => 'asistente'])->assertRedirect();
+        $this->actingAs($this->admin)->put(route('empleados.permissions', $employee->id), ['perfil' => 'contador'])->assertRedirect();
         $this->assertDatabaseHas('usuario_permiso', ['user_id' => $user->id, 'permiso_id' => Permiso::where('codigo', 'administracion_nominas.consultar')->first()->id, 'permitido' => true]);
         $this->assertDatabaseHas('usuario_permiso', ['user_id' => $user->id, 'permiso_id' => Permiso::where('codigo', 'administracion_nominas.desactivar')->first()->id, 'permitido' => false]);
     }

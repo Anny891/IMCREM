@@ -92,8 +92,23 @@ class PermisoService
             ->where('permiso_id', $permiso->getKey())
             ->first();
 
-        return $personalizacion === null
-            ? (bool) $permiso->predeterminado_empleado
-            : (bool) $personalizacion->permitido;
+        if ($personalizacion !== null) {
+            return (bool) $personalizacion->permitido;
+        }
+
+        // Las cuentas de empleado deben tener una ficha laboral para aplicar
+        // la plantilla de su cargo. Las cuentas históricas sin ficha conservan
+        // el comportamiento predeterminado anterior, sin crear permisos.
+        $empleado = $usuario->empleado;
+        if ($empleado === null) {
+            return (bool) $permiso->predeterminado_empleado;
+        }
+
+        $cargo = $empleado->cargo;
+        $profile = collect(config('employee_access.profiles'))->first(
+            fn (array $item): bool => ($item['cargo'] ?? null) === $cargo
+        );
+
+        return in_array($permiso->codigo, $profile['permissions'] ?? [], true);
     }
 }

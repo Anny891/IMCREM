@@ -9,6 +9,11 @@ class BusinessDashboardResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return ['empresa' => $this->resource['empresa']->only(['id', 'nombre', 'slug', 'logo']), 'usuario' => $this->resource['usuario']->only(['id', 'name', 'username', 'rol']), 'area' => $this->resource['area'], 'cards' => $this->resource['resumen']['cards'], 'counts' => $this->resource['resumen']['counts']];
+        $cards = collect($this->resource['resumen']['cards'])
+            ->filter(fn (array $card): bool => (bool) ($card['available'] ?? false))
+            ->values()
+            ->all();
+
+        return ['empresa' => $this->resource['empresa']->only(['id', 'nombre', 'slug', 'logo']), 'usuario' => $this->resource['usuario']->only(['id', 'name', 'username', 'rol']), 'area' => $this->resource['area'], 'cards' => $cards, 'counts' => $this->resource['resumen']['counts']];
     }
 }
