@@ -65,6 +65,11 @@ class InventarioManagementTest extends TestCase
         $this->actingAs($this->admin)->patchJson('/api/inventario/categorias/'.$category->id.'/estado',['estado'=>false])->assertOk();
         $this->assertDatabaseHas('categorias',['id'=>$category->id,'nombre'=>'Actualizada','estado'=>0]);
     }
+    public function test_producto_tiene_consulta_individual_api_aislada(): void
+    {
+        $category=Categoria::forceCreate(['empresa_id'=>$this->empresa->id,'nombre'=>'Consulta','estado'=>true]); $product=Producto::forceCreate(['empresa_id'=>$this->empresa->id,'categoria_id'=>$category->id,'codigo'=>'SHOW-1','nombre'=>'Producto consultable','unidad_medida'=>'Unidad','precio_venta'=>10,'stock_actual'=>0,'estado'=>true]);
+        $this->actingAs($this->admin,'sanctum')->getJson('/api/inventario/productos/'.$product->id)->assertOk()->assertJsonPath('nombre','Producto consultable');
+    }
     public function test_modal_web_puede_crear_categoria_sin_descripcion(): void
     {
         $response=$this->actingAs($this->admin)->postJson(route('inventario.categorias.store'),['nombre'=>'Sin descripción']);

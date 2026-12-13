@@ -19,4 +19,11 @@ class BusinessIntelligenceTest extends TestCase
         $this->admin = User::factory()->create(['rol' => 'admin', 'empresa_id' => $company->id, 'estado' => true]); Auth::setUser($this->admin);
     }
     public function test_ganancias_sin_operaciones_devuelve_ceros_sin_error(): void { $this->actingAs($this->admin, 'sanctum')->getJson('/api/inteligencia/ganancias?periodo=mes')->assertOk()->assertJsonPath('income', 0)->assertJsonPath('operating', 0); }
+    public function test_reportes_descargan_pdf_y_excel_reales(): void
+    {
+        $pdf = $this->actingAs($this->admin)->get('/inteligencia/reportes/pdf?tipo=ventas&periodo=mes');
+        $pdf->assertOk(); $this->assertStringContainsString('application/pdf', (string) $pdf->headers->get('content-type')); $this->assertNotEmpty($pdf->getContent());
+        $excel = $this->actingAs($this->admin)->get('/inteligencia/reportes/excel?tipo=ventas&periodo=mes');
+        $excel->assertOk(); $this->assertStringContainsString('spreadsheetml.sheet', (string) $excel->headers->get('content-type')); $this->assertNotNull($excel->baseResponse->getFile());
+    }
 }

@@ -29,14 +29,24 @@ class InventarioQuery
 
     public function proveedores(User $user, array $filters = []): LengthAwarePaginator
     {
-        return Proveedor::where('empresa_id',$user->empresa_id)->when($filters['q'] ?? null, fn ($q,$v) => $q->where(fn ($w) => $w->where('nombre_comercial','like',"%$v%")->orWhere('rtn','like',"%$v%")))->latest('id')->paginate(10)->withQueryString();
+        return Proveedor::where('empresa_id',$user->empresa_id)
+            ->when($filters['q'] ?? null, fn ($q,$v) => $q->where(fn ($w) => $w->where('nombre_comercial','like',"%$v%")->orWhere('rtn','like',"%$v%")))
+            ->when(isset($filters['estado']) && $filters['estado'] !== '', fn ($q) => $q->where('estado',(bool)$filters['estado']))
+            ->latest('id')->paginate(10)->withQueryString();
     }
     public function proveedoresTrash(User $user): LengthAwarePaginator
     { return Proveedor::onlyTrashed()->where('empresa_id',$user->empresa_id)->latest('deleted_at')->paginate(10)->withQueryString(); }
 
     public function compras(User $user, array $filters = []): LengthAwarePaginator
     {
-        return Compra::with('proveedor')->where('empresa_id',$user->empresa_id)->when($filters['q'] ?? null, fn ($q,$v) => $q->where('numero_compra','like',"%$v%")->orWhere('numero_factura','like',"%$v%"))->latest('id')->paginate(10)->withQueryString();
+        return Compra::with('proveedor')->where('empresa_id',$user->empresa_id)
+            ->when($filters['q'] ?? null, fn ($q,$v) => $q->where(fn ($w) => $w
+                ->where('numero_compra','like',"%$v%")
+                ->orWhere('numero_factura','like',"%$v%")))
+            ->when($filters['estado'] ?? null, fn ($q,$v) => $q->where('estado',$v))
+            ->when($filters['desde'] ?? null, fn ($q,$v) => $q->whereDate('fecha','>=',$v))
+            ->when($filters['hasta'] ?? null, fn ($q,$v) => $q->whereDate('fecha','<=',$v))
+            ->latest('id')->paginate(10)->withQueryString();
     }
 
     public function presentaciones(User $user, int $productId): \Illuminate\Support\Collection

@@ -88,6 +88,7 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
 
 Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:admin,empleado', 'throttle:api'])->prefix('inventario')->name('api.inventario.')->group(function (): void {
     Route::get('/productos', [InventarioController::class, 'productos'])->name('productos');
+    Route::get('/productos/{producto}', [InventarioController::class, 'productoShow'])->whereNumber('producto')->name('productos.show');
     Route::get('/productos/papelera', [InventarioController::class, 'productoTrash'])->name('productos.trash');
     Route::get('/movimientos', [InventarioController::class, 'movimientos'])->name('movimientos');
     Route::post('/productos', [InventarioController::class, 'producto'])->name('productos.store');
@@ -106,10 +107,14 @@ Route::middleware(['auth:sanctum', 'account.active', 'company.active', 'role:adm
     Route::get('/proveedores', [InventarioController::class, 'proveedores'])->name('proveedores');
     Route::get('/proveedores/papelera', [InventarioController::class, 'proveedoresTrash'])->name('proveedores.trash');
     Route::post('/proveedores', [InventarioController::class, 'proveedor'])->name('proveedores.store');
+    Route::get('/proveedores/{proveedor}', [InventarioController::class, 'proveedorShow'])->whereNumber('proveedor')->name('proveedores.show');
     Route::put('/proveedores/{proveedor}', [InventarioController::class, 'proveedorUpdate'])->whereNumber('proveedor')->name('proveedores.update');
+    Route::patch('/proveedores/{proveedor}/estado', [InventarioController::class, 'proveedorState'])->whereNumber('proveedor')->name('proveedores.state');
+    Route::delete('/proveedores/{proveedor}', [InventarioController::class, 'proveedorDelete'])->whereNumber('proveedor')->name('proveedores.destroy');
     Route::patch('/proveedores/{proveedor}/restaurar', [InventarioController::class, 'proveedorRestore'])->whereNumber('proveedor')->name('proveedores.restore');
     Route::get('/compras', [InventarioController::class, 'compras'])->name('compras');
     Route::post('/compras', [InventarioController::class, 'compra'])->name('compras.store');
+    Route::get('/compras/{compra}', [InventarioController::class, 'compraShow'])->whereNumber('compra')->name('compras.show');
     Route::post('/compras/{compra}/anular', [InventarioController::class, 'anular'])->whereNumber('compra')->name('compras.cancel');
     Route::post('/productos/{producto}/ajuste', [InventarioController::class, 'ajuste'])->whereNumber('producto')->name('productos.ajuste');
     Route::get('/productos/{producto}/presentaciones/papelera', [InventarioController::class, 'presentacionTrash'])->whereNumber('producto')->name('productos.presentaciones.trash');
