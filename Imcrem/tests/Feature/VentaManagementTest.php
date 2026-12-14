@@ -30,7 +30,7 @@ class VentaManagementTest extends TestCase
 
     public function test_descuentos_linea_y_general_se_guardan_en_dinero_y_descontan_stock(): void
     {
-        $r = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-descuentos')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'descuento_tipo' => 'monto', 'descuento_valor' => 5]], 'descuento_tipo' => 'porcentaje', 'descuento_valor' => 10]);
+        $r = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-descuentos')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'precio_confirmado' => 20, 'descuento_tipo' => 'monto', 'descuento_valor' => 5]], 'descuento_tipo' => 'porcentaje', 'descuento_valor' => 10]);
         $r->assertCreated();
         $this->assertDatabaseHas('ventas', ['subtotal' => '40.00', 'descuento' => '8.50', 'total' => '31.50']);
         $this->assertDatabaseHas('productos', ['id' => $this->product->id, 'stock_actual' => '8.000']);
@@ -38,13 +38,13 @@ class VentaManagementTest extends TestCase
 
     public function test_descuento_mayor_al_importe_es_rechazado(): void
     {
-        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-descuento-invalido')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'descuento_tipo' => 'monto', 'descuento_valor' => 21]]])->assertUnprocessable();
+        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-descuento-invalido')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20, 'descuento_tipo' => 'monto', 'descuento_valor' => 21]]])->assertUnprocessable();
         $this->assertDatabaseCount('ventas', 0);
     }
 
     public function test_web_conserva_la_venta_si_falta_efectivo(): void
     {
-        $response = $this->actingAs($this->admin)->post(route('ventas.store'), ['idempotency_key' => 'venta-web-efectivo', 'metodo_pago' => 'efectivo', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'descuento_tipo' => 'monto', 'descuento_valor' => 1]], 'descuento_tipo' => 'porcentaje', 'descuento_valor' => 5]);
+        $response = $this->actingAs($this->admin)->post(route('ventas.store'), ['idempotency_key' => 'venta-web-efectivo', 'metodo_pago' => 'efectivo', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'precio_confirmado' => 20, 'descuento_tipo' => 'monto', 'descuento_valor' => 1]], 'descuento_tipo' => 'porcentaje', 'descuento_valor' => 5]);
         $response->assertRedirect();
         $response->assertSessionHasErrors('form');
         $this->assertEquals(2, (float) session()->getOldInput('detalles.0.cantidad'));
@@ -55,7 +55,7 @@ class VentaManagementTest extends TestCase
 
     public function test_anular_reintegra_existencias(): void
     {
-        $r = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-anular')->postJson('/api/ventas', ['metodo_pago' => 'tarjeta', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2]]]);
+        $r = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'venta-anular')->postJson('/api/ventas', ['metodo_pago' => 'tarjeta', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'precio_confirmado' => 20]]]);
         $sale = Venta::first();
         $r->assertCreated();
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/ventas/' . $sale->id . '/anular', ['motivo' => 'Error de captura'])->assertOk();

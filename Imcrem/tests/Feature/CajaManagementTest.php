@@ -29,21 +29,21 @@ class CajaManagementTest extends TestCase
 
     public function test_no_permite_venta_sin_caja_abierta(): void
     {
-        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-sin-apertura')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]])->assertUnprocessable()->assertJsonPath('message', 'No existe una caja abierta para confirmar la venta.');
+        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-sin-apertura')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20]]])->assertUnprocessable()->assertJsonPath('message', 'No existe una caja abierta para confirmar la venta.');
         $this->assertDatabaseCount('ventas', 0);
     }
 
     public function test_venta_funciona_con_control_de_caja_desactivado(): void
     {
         Empresa::whereKey($this->admin->empresa_id)->update(['control_caja' => false]);
-        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-desactivada')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]])->assertCreated();
+        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-desactivada')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20]]])->assertCreated();
         $this->assertDatabaseHas('ventas', ['caja_id' => null]);
     }
 
     public function test_venta_efectivo_crea_movimiento_y_asocia_caja(): void
     {
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/caja/abrir', ['efectivo_inicial' => 100])->assertCreated();
-        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-efectivo')->postJson('/api/ventas', ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 150, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2]]])->assertCreated();
+        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-efectivo')->postJson('/api/ventas', ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 150, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'precio_confirmado' => 20]]])->assertCreated();
         $sale = Venta::first();
         $this->assertNotNull($sale->caja_id);
         $this->assertDatabaseHas('movimientos_caja', ['venta_id' => $sale->id, 'tipo' => 'entrada', 'monto' => '40.00']);
@@ -52,7 +52,7 @@ class CajaManagementTest extends TestCase
     public function test_transferencia_no_incrementa_efectivo(): void
     {
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/caja/abrir', ['efectivo_inicial' => 100])->assertCreated();
-        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-transferencia')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]])->assertCreated();
+        $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'caja-transferencia')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20]]])->assertCreated();
         $this->assertDatabaseCount('movimientos_caja', 0);
     }
 

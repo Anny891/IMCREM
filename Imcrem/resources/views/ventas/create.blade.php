@@ -2,12 +2,13 @@
 <div class="page-heading"><div><span class="eyebrow">Ventas rápidas</span><h2>Punto de venta</h2><p>Busca un producto, agrégalo y cobra sin salir de la pantalla.</p></div></div>
 @include('ventas._indicators')
 @php($oldPosForm = collect(['cliente_id','nombre_cliente','telefono_cliente','rtn_cliente','metodo_pago','descuento_tipo','descuento_valor','efectivo_recibido'])->mapWithKeys(fn($key) => [$key => old($key)])->all())
-<form method="POST" action="{{ route('ventas.store') }}" data-pos-form data-pos-start-step="{{ $errors->has('detalles') || $errors->has('efectivo_recibido') || $errors->has('metodo_pago') || $errors->has('descuento_valor') ? 2 : 1 }}">
+@php($costWarning = $errors->has('form') && \Illuminate\Support\Str::contains($errors->first('form'), 'precio inferior al costo'))
+<form method="POST" action="{{ route('ventas.store') }}" data-pos-form data-pos-cost-warning="{{ $costWarning ? 1 : 0 }}" data-pos-start-step="{{ $errors->has('form') || $errors->has('detalles') || $errors->has('efectivo_recibido') || $errors->has('metodo_pago') || $errors->has('descuento_valor') ? 2 : 1 }}">
 @csrf
 <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
 <script type="application/json" data-client-directory>@json($clients->map(fn($client) => ['id' => $client->id, 'telefono' => $client->telefono, 'rtn' => $client->rtn])->values())</script>
 <script type="application/json" data-pos-old-form>@json($oldPosForm)</script><script type="application/json" data-pos-old-details>@json(old('detalles', []))</script>
-<input type="hidden" name="confirmar_precio_bajo_costo" value="0" data-cost-confirm>
+<input type="hidden" name="confirmar_precio_bajo_costo" value="{{ old('confirmar_precio_bajo_costo', 0) }}" data-cost-confirm>
 @error('form')<div class="alert alert--error">{{ $message }}</div>@enderror
 <nav class="pos-stepper" aria-label="Progreso de la venta"><ol><li data-pos-indicator="1" class="is-active"><span>01</span><b>Cliente</b><small>Datos de la venta</small></li><i aria-hidden="true"></i><li data-pos-indicator="2"><span>02</span><b>Productos y pago</b><small>Detalle y cobro</small></li></ol></nav>
 <section class="pos-step pos-step--active" data-pos-panel="1"><div class="pos-step-heading"><span>01</span><div><span class="eyebrow">Cliente</span><h3>Datos de la venta</h3></div></div><div class="pos-client-grid"><div>@php($clientOptions=$clients->map(fn($c)=>['value'=>$c->id,'label'=>$c->nombre])->all())<x-form.search-select name="cliente_id" label="Cliente registrado" :options="$clientOptions" placeholder="Venta rápida (sin cliente)" /><input name="nombre_cliente" class="form-field__input" value="{{ old('nombre_cliente') }}" placeholder="Nombre ocasional (opcional)"></div><label class="form-field"><span>Teléfono opcional</span><input name="telefono_cliente" value="{{ old('telefono_cliente') }}" inputmode="numeric" maxlength="8"></label><label class="form-field"><span>RTN opcional</span><input name="rtn_cliente" value="{{ old('rtn_cliente') }}" inputmode="numeric" maxlength="14"></label></div>@if($canRegisterClient)<button type="button" class="button button--small button--ghost" data-client-modal-open>＋ Registrar cliente</button>@endif<div class="pos-step-actions"><a class="button button--ghost" href="{{ route('ventas.index') }}">Cancelar</a><button type="button" class="button button--primary" data-pos-next>Continuar</button></div></section>
@@ -25,4 +26,26 @@
 @if($canRegisterClient)<div class="modal" hidden data-client-modal><div class="modal__card"><button type="button" class="modal__close" data-client-modal-close>×</button><h3>Registrar cliente</h3><p>Se agregará al selector sin perder la venta.</p><div class="form-grid"><label class="form-field"><span>Nombre *</span><input name="modal_nombre" required></label><label class="form-field"><span>Teléfono</span><input name="modal_telefono" inputmode="numeric" maxlength="8"></label><label class="form-field"><span>Correo</span><input name="modal_email" type="email"></label></div><p class="field-error" hidden data-client-modal-error></p><button type="button" class="button button--primary" data-client-modal-save>Guardar cliente</button></div></div>@endif
 <script>document.querySelector('[data-pos-submit]')?.addEventListener('click',e=>{e.preventDefault();document.querySelector('[data-checkout-total]').textContent=document.querySelector('[data-pos-total]').textContent;document.querySelector('[data-checkout-modal]').hidden=false;});document.querySelectorAll('[data-checkout-close]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-checkout-modal]').hidden=true));document.querySelector('[data-checkout-confirm]')?.addEventListener('click',()=>{document.querySelector('[data-cost-confirm]').value='1';document.querySelector('[data-pos-form]').requestSubmit();});</script>
 <script>document.addEventListener('error',event=>{if(!(event.target instanceof HTMLImageElement)||!event.target.closest('.pos-product__image'))return;const fallback=document.createElement('span');fallback.textContent='◈';fallback.setAttribute('aria-hidden','true');event.target.replaceWith(fallback);},true);</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('[data-pos-form]');
+    const modal = document.querySelector('[data-checkout-modal]');
+    const syncTotal = () => { const total = form?.querySelector('[data-pos-total]')?.textContent || 'L 0.00'; const target = modal?.querySelector('[data-checkout-total]'); if (target) target.textContent = total; };
+    syncTotal();
+    setTimeout(syncTotal, 0);
+    if (form?.dataset.posCostWarning === '1' && modal) {
+        modal.hidden = false;
+        modal.querySelector('h3').textContent = 'Confirmar venta bajo costo';
+        modal.querySelector('[data-checkout-message]').textContent = 'El precio final es inferior al costo del producto. ¿Deseas continuar?';
+    }
+});
+document.addEventListener('click', event => {
+    if (!event.target.closest('[data-checkout-confirm]')) return;
+    const form = document.querySelector('[data-pos-form]');
+    if (!form || form.dataset.posCostWarning === '1') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    form.querySelector('[data-cost-confirm]').value = '0';
+    form.requestSubmit();
+}, true);
+</script>
 </x-app-layout>

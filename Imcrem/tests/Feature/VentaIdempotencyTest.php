@@ -30,7 +30,7 @@ class VentaIdempotencyTest extends TestCase
     public function test_web_api_y_reenvios_despues_de_agotar_stock_y_cerrar_caja(): void
     {
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/caja/abrir', ['efectivo_inicial' => 100])->assertCreated();
-        $payload = ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 100, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]];
+        $payload = ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 100, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20]]];
         $first = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'operacion-api')->postJson('/api/ventas', $payload);
         $first->assertCreated();
         $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'operacion-api')->postJson('/api/ventas', $payload)->assertCreated();
@@ -47,13 +47,13 @@ class VentaIdempotencyTest extends TestCase
         $this->assertDatabaseCount('ventas', 3);
         $this->assertDatabaseCount('movimientos_inventario', 3);
         $this->assertDatabaseCount('movimientos_caja', 3);
-        $different = ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 100, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2]]];
+        $different = ['metodo_pago' => 'efectivo', 'efectivo_recibido' => 100, 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 2, 'precio_confirmado' => 20]]];
         $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'operacion-api')->postJson('/api/ventas', $different)->assertUnprocessable()->assertJsonPath('message', 'La clave de operación ya fue usada con datos diferentes.');
     }
 
     public function test_api_sin_identificador_es_rechazada(): void
     {
-        $response = $this->actingAs($this->admin, 'sanctum')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]]);
+        $response = $this->actingAs($this->admin, 'sanctum')->postJson('/api/ventas', ['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1, 'precio_confirmado' => 20]]]);
         $response->assertUnprocessable()->assertJsonValidationErrors('idempotency_key');
         $this->assertDatabaseCount('ventas', 0);
     }

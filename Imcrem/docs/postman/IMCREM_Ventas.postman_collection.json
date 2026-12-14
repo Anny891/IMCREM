@@ -9,6 +9,7 @@
     { "key": "token", "value": "" },
     { "key": "venta_id", "value": "" },
     { "key": "producto_id", "value": "" },
+    { "key": "precio_confirmado", "value": "20", "description": "Precio visible al confirmar la venta." },
     { "key": "venta_idempotency_key", "value": "", "description": "Se genera automáticamente una vez y se conserva para reintentos." }
   ],
   "item": [
@@ -60,7 +61,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"metodo_pago\": \"efectivo\",\n  \"efectivo_recibido\": 100,\n  \"descuento_tipo\": \"porcentaje\",\n  \"descuento_valor\": 5,\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"descuento_tipo\": \"monto\", \"descuento_valor\": 1}]\n}"
+          "raw": "{\n  \"metodo_pago\": \"efectivo\",\n  \"efectivo_recibido\": 100,\n  \"descuento_tipo\": \"porcentaje\",\n  \"descuento_valor\": 5,\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"precio_confirmado\": {{precio_confirmado}}, \"descuento_tipo\": \"monto\", \"descuento_valor\": 1}]\n}"
         },
         "url": "{{base_url}}/ventas"
       }
@@ -97,7 +98,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"metodo_pago\": \"efectivo\",\n  \"efectivo_recibido\": 100,\n  \"descuento_tipo\": \"porcentaje\",\n  \"descuento_valor\": 5,\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"descuento_tipo\": \"monto\", \"descuento_valor\": 1}]\n}"
+          "raw": "{\n  \"metodo_pago\": \"efectivo\",\n  \"efectivo_recibido\": 100,\n  \"descuento_tipo\": \"porcentaje\",\n  \"descuento_valor\": 5,\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"precio_confirmado\": {{precio_confirmado}}, \"descuento_tipo\": \"monto\", \"descuento_valor\": 1}]\n}"
         },
         "url": "{{base_url}}/ventas"
       }
