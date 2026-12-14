@@ -80,11 +80,14 @@ class VentaController extends Controller
         $queryFrom = $from->copy()->setTimezone('UTC'); $queryTo = $to->copy()->setTimezone('UTC');
         $base = Venta::where('empresa_id', $empresa)->where('estado', 'confirmada')->whereBetween('fecha', [$queryFrom, $queryTo]);
         $count = (clone $base)->count(); $total = (float) (clone $base)->sum('total'); $sales = (clone $base)->get(['fecha', 'total']);
-        $details = DetalleVenta::whereHas('venta', fn ($q) => $q->where('empresa_id', $empresa)->where('estado', 'confirmada')->whereBetween('fecha', [$queryFrom, $queryTo]))->get(['producto_id', 'nombre_producto', 'cantidad_base', 'subtotal']);
+        $details = DetalleVenta::with('producto:id,unidad_medida')->whereHas('venta', fn ($q) => $q->where('empresa_id', $empresa)->where('estado', 'confirmada')->whereBetween('fecha', [$queryFrom, $queryTo]))->get(['producto_id', 'nombre_producto', 'cantidad_base', 'subtotal']);
         $daily = $sales->groupBy(fn ($sale) => Carbon::parse($sale->fecha, 'UTC')->setTimezone('America/Tegucigalpa')->format('Y-m-d'))->map(fn ($rows, $day) => (object) ['dia' => $day, 'total' => $rows->sum('total')])->values();
         $hourly = $sales->groupBy(function ($sale) { $hour = (int) Carbon::parse($sale->fecha, 'UTC')->setTimezone('America/Tegucigalpa')->format('G'); return str_pad((string) (intdiv($hour, 3) * 3), 2, '0', STR_PAD_LEFT).':00'; })->map(fn ($rows, $hour) => (object) ['hora' => $hour, 'total' => (float) $rows->sum('total'), 'cantidad' => $rows->count()])->sortBy('hora')->values();
         $payments = (clone $base)->selectRaw('metodo_pago, COUNT(*) as cantidad, SUM(total) as total')->groupBy('metodo_pago')->get();
-        $products = $details->groupBy(fn ($detail) => $detail->producto_id ?: $detail->nombre_producto)->map(fn ($rows) => ['nombre' => $rows->first()->nombre_producto, 'cantidad' => (float) $rows->sum('cantidad_base'), 'total' => (float) $rows->sum('subtotal')])->sortByDesc('total')->take(3)->values();
+        $products = $details->groupBy(fn ($detail) => $detail->producto_id ?: $detail->nombre_producto)->map(function ($rows) {
+            $first = $rows->first();
+            return ['nombre' => $first->nombre_producto, 'cantidad' => (float) $rows->sum('cantidad_base'), 'unidad' => $first->producto?->unidad_medida ?: 'unidad base', 'total' => (float) $rows->sum('subtotal')];
+        })->sort(function ($a, $b) { return $b['cantidad'] <=> $a['cantidad'] ?: $b['total'] <=> $a['total']; })->take(3)->values();
         $days = max(1, $from->diffInDays($to) + 1); $previousFrom = $from->copy()->subDays($days)->startOfDay(); $previousTo = $from->copy()->subSecond(); $previousTotal = $this->confirmedTotal($empresa, $previousFrom, $previousTo);
         return ['count' => $count, 'total' => $total, 'average' => $count ? round($total / $count, 2) : 0, 'highest' => (float) ($sales->max('total') ?? 0), 'previous_total' => $previousTotal, 'change_percent' => $previousTotal > 0 ? round(($total - $previousTotal) / $previousTotal * 100, 1) : null, 'daily' => $daily, 'hourly' => $hourly, 'payments' => $payments, 'products' => $products, 'from' => $from, 'to' => $to];
     }

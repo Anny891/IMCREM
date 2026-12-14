@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Categoria,Empresa,EmpresaModulo,Modulo,Permiso,Producto,User};
+use App\Models\{Categoria,Empresa,EmpresaModulo,Modulo,Permiso,PresentacionProducto,Producto,User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
@@ -35,6 +35,23 @@ class CatalogoManagementTest extends TestCase
     public function test_validacion_publica_rechaza_stock_excedido_sin_modificarlo(): void
     {
         $this->postJson('/api/catalogo/'.$this->empresa->slug.'/validar', ['items' => [['producto_id' => $this->producto->id, 'cantidad' => 6]]])->assertUnprocessable();
+        $this->assertDatabaseHas('productos', ['id' => $this->producto->id, 'stock_actual' => '5.000']);
+    }
+
+    public function test_catalogo_muestra_existencias_y_confirmacion_integrada(): void
+    {
+        $this->get('/catalogo/'.$this->empresa->slug)->assertOk()
+            ->assertSee('Disponible: 5 Unidad')->assertSee('¿Vaciar tu selección?')
+            ->assertSee('data-clear-modal', false);
+    }
+
+    public function test_validacion_acumula_unidades_de_presentaciones_y_base(): void
+    {
+        $presentation = PresentacionProducto::forceCreate(['producto_id' => $this->producto->id, 'nombre' => 'Caja', 'unidades_equivalentes' => 2, 'precio_venta' => 35, 'estado' => true, 'created_by' => $this->admin->id]);
+        $this->postJson('/api/catalogo/'.$this->empresa->slug.'/validar', ['items' => [
+            ['producto_id' => $this->producto->id, 'presentacion_id' => $presentation->id, 'cantidad' => 2],
+            ['producto_id' => $this->producto->id, 'cantidad' => 2],
+        ]])->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->assertDatabaseHas('productos', ['id' => $this->producto->id, 'stock_actual' => '5.000']);
     }
 

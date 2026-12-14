@@ -11,6 +11,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const clientSelect = form.querySelector('[data-select-name="cliente_id"]');
     const phone = form.querySelector('[name="telefono_cliente"]');
     const rtn = form.querySelector('[name="rtn_cliente"]');
+    const panels = [...form.querySelectorAll('[data-quote-panel]')];
+    const indicators = [...form.querySelectorAll('[data-quote-indicator]')];
+    const summaryClient = form.querySelector('[data-quote-client-summary]');
+    const setStep = (step) => { panels.forEach(panel => { panel.hidden = Number(panel.dataset.quotePanel) !== step; panel.classList.toggle('quote-step--active', Number(panel.dataset.quotePanel) === step); }); indicators.forEach(item => { const number = Number(item.dataset.quoteIndicator); item.classList.toggle('is-active', number === step); item.classList.toggle('is-complete', number < step); if (number === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current'); }); currentStep = step; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    let currentStep = Number(form.dataset.quoteStartStep || 1);
     let index = 0;
     const money = value => `L ${Number(value || 0).toFixed(2)}`;
     const productMatches = () => {
@@ -26,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const client = clients.find(item => String(item.id) === String(clientId));
         if (phone) phone.value = client?.telefono || '';
         if (rtn) rtn.value = client?.rtn || '';
+        if (summaryClient) summaryClient.textContent = client ? `Cliente registrado: ${client.nombre}` : (form.querySelector('[name="nombre_cliente"]')?.value.trim() ? `Cliente ocasional: ${form.querySelector('[name="nombre_cliente"]').value.trim()}` : 'Cliente ocasional');
     };
     const render = () => {
         cards.innerHTML = '';
@@ -44,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rowIndex = index++;
         row.className = 'quote-line';
         row.dataset.product = product.id;
-        row.innerHTML = `<div><strong>${product.nombre}</strong><small>${product.codigo} · stock actual ${product.stock}</small><input type="hidden" name="detalles[${rowIndex}][producto_id]" value="${product.id}"></div><select name="detalles[${rowIndex}][presentacion_id]" data-presentation><option value="">Unidad base · ${money(product.precio)}</option>${product.presentaciones.map(item => `<option value="${item.id}" data-price="${item.precio}" data-equivalence="${item.equivalencia}">${item.nombre} · ${item.equivalencia} ${product.unidad} · ${money(item.precio)}</option>`).join('')}</select><input name="detalles[${rowIndex}][cantidad]" data-qty type="number" min="${product.decimales ? '0.001' : '1'}" step="${product.decimales ? '0.001' : '1'}" value="${old?.cantidad || 1}" required><details><summary>Descuento</summary><select name="detalles[${rowIndex}][descuento_tipo]"><option value="monto">Lempiras</option><option value="porcentaje">%</option></select><input name="detalles[${rowIndex}][descuento_valor]" data-disc type="number" min="0" step="0.01" value="${old?.descuento || 0}"></details><output data-line-total>${money(product.precio)}</output><button type="button" data-remove>Quitar</button><small class="quote-stock-warning" data-warning></small>`;
+        row.innerHTML = `<div class="quote-line__identity"><strong>${product.nombre}</strong><small>${product.codigo} · ${product.stock} ${product.unidad} disponibles</small><input type="hidden" name="detalles[${rowIndex}][producto_id]" value="${product.id}"></div><label class="quote-line__field"><span>Presentación</span><select name="detalles[${rowIndex}][presentacion_id]" data-presentation><option value="">Unidad base · ${money(product.precio)}</option>${product.presentaciones.map(item => `<option value="${item.id}" data-price="${item.precio}" data-equivalence="${item.equivalencia}">${item.nombre} · ${item.equivalencia} ${product.unidad} · ${money(item.precio)}</option>`).join('')}</select></label><label class="quote-line__field quote-line__quantity"><span>Cantidad</span><input name="detalles[${rowIndex}][cantidad]" data-qty type="number" min="${product.decimales ? '0.001' : '1'}" step="${product.decimales ? '0.001' : '1'}" value="${old?.cantidad || 1}" required></label><details class="quote-line__discount"><summary>Descuento</summary><select name="detalles[${rowIndex}][descuento_tipo]"><option value="monto">Lempiras</option><option value="porcentaje">%</option></select><input name="detalles[${rowIndex}][descuento_valor]" data-disc type="number" min="0" step="0.01" value="${old?.descuento || 0}"></details><div class="quote-line__total"><span>Subtotal</span><output data-line-total>${money(product.precio)}</output></div><button type="button" class="quote-line__remove" data-remove>Quitar</button><small class="quote-stock-warning" data-warning></small>`;
         lines.append(row);
         if (old?.presentacion_id) row.querySelector('[data-presentation]').value = old.presentacion_id;
         row.querySelectorAll('input,select').forEach(input => input.addEventListener('input', update));
@@ -71,12 +77,19 @@ document.addEventListener('DOMContentLoaded', () => {
         discount += Math.min(general, Math.max(0, original - discount));
         document.querySelector('[data-quote-original]').textContent = money(original);
         document.querySelector('[data-quote-discount]').textContent = money(discount);
-        document.querySelector('[data-quote-total]').textContent = money(Math.max(0, original - discount));
+        const total = Math.max(0, original - discount);
+        document.querySelector('[data-quote-total]').textContent = money(total);
     };
     search?.addEventListener('input', render);
     category?.addEventListener('change', render);
     clientSelect?.addEventListener('change', syncClientData);
+    form.querySelector('[name="nombre_cliente"]')?.addEventListener('input', syncClientData);
     form.querySelectorAll('[name="descuento_valor"],[name="descuento_tipo"]').forEach(input => input.addEventListener('input', update));
+    form.querySelector('[data-quote-next]')?.addEventListener('click', () => { const date = form.querySelector('[name="fecha_vencimiento"]'); if (!date?.checkValidity()) { date?.reportValidity(); return; } setStep(2); });
+    form.querySelector('[data-quote-prev]')?.addEventListener('click', () => setStep(1));
+    form.addEventListener('submit', event => { if (currentStep === 1) { event.preventDefault(); setStep(2); return; } if (form.dataset.submitting === 'true') { event.preventDefault(); return; } form.dataset.submitting = 'true'; const submit = form.querySelector('[data-quote-submit]'); if (submit) { submit.disabled = true; submit.textContent = 'Guardando…'; } });
+    setStep(currentStep);
+    syncClientData();
     render();
     existing.forEach(item => { const product = catalog.find(entry => String(entry.id) === String(item.producto_id)); if (product) add(product, item); });
     update();
