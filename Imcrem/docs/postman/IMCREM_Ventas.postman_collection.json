@@ -1,13 +1,15 @@
 {
   "info": {
     "name": "IMCREM - Ventas",
+    "description": "Usa una clave nueva para cada venta legítima. Conserva la misma clave al reintentar la misma operación. Para iniciar una venta nueva, limpia venta_idempotency_key en las variables de la colección.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
     { "key": "token", "value": "" },
     { "key": "venta_id", "value": "" },
-    { "key": "producto_id", "value": "" }
+    { "key": "producto_id", "value": "" },
+    { "key": "venta_idempotency_key", "value": "", "description": "Se genera automáticamente una vez y se conserva para reintentos." }
   ],
   "item": [
     {
@@ -28,11 +30,70 @@
     },
     {
       "name": "Registrar venta con descuento",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let key = pm.collectionVariables.get('venta_idempotency_key');",
+              "if (!key) { key = pm.variables.replaceIn('{{$guid}}'); pm.collectionVariables.set('venta_idempotency_key', key); }",
+              "pm.request.headers.upsert({ key: 'Idempotency-Key', value: key });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('La venta fue registrada', () => pm.expect(pm.response.code).to.eql(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('venta_id', String(pm.response.json().data.id));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
           { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Content-Type", "value": "application/json" }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{venta_idempotency_key}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"metodo_pago\": \"efectivo\",\n  \"efectivo_recibido\": 100,\n  \"descuento_tipo\": \"porcentaje\",\n  \"descuento_valor\": 5,\n  \"detalles\": [{\"producto_id\": {{producto_id}}, \"cantidad\": 2, \"descuento_tipo\": \"monto\", \"descuento_valor\": 1}]\n}"
+        },
+        "url": "{{base_url}}/ventas"
+      }
+    },
+    {
+      "name": "Reenviar venta — comprobación de idempotencia",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const key = pm.collectionVariables.get('venta_idempotency_key');",
+              "if (!key) throw new Error('Ejecuta primero Registrar venta con descuento para generar la clave.');",
+              "pm.request.headers.upsert({ key: 'Idempotency-Key', value: key });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json().data;",
+              "pm.test('El reintento devuelve la venta original', () => { pm.expect(pm.response.code).to.be.oneOf([200, 201]); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get('venta_id')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{venta_idempotency_key}}" }
         ],
         "body": {
           "mode": "raw",

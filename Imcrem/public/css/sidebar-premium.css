@@ -118,3 +118,19 @@
 .nav-submenu--section > .nav-link { min-height: 2.3rem; padding-left: .62rem; }
 .nav-group--nested .nav-submenu { gap: .08rem; margin-left: 1.15rem; }
 .sidebar-foot { border-top: 0; }
+
+/* Los permisos disponibles no deben estirar las filas para llenar el espacio libre. */
+.sidebar-nav { align-content: start; grid-auto-rows: max-content; }
+.sidebar-nav > *, .sidebar-nav .nav-submenu, .sidebar-nav .nav-submenu--section { align-self: start; }
+.sidebar-nav .nav-submenu, .sidebar-nav .nav-submenu--section { align-content: start; grid-auto-rows: max-content; }
+
+/* Distribución compacta: el scroll continúa disponible, pero su barra no se muestra. */
+.sidebar-nav { gap: .06rem; padding-bottom: .2rem; scrollbar-width: none; }
+.sidebar-nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.sidebar-nav > .nav-link,
+.nav-group--section > .nav-group__summary { min-height: 2.52rem; padding-top: .5rem; padding-bottom: .5rem; }
+.nav-group--section + .nav-group--section { margin-top: 0; }
+.nav-submenu--section { gap: .12rem; padding-top: .2rem; padding-bottom: .25rem; }
+.nav-submenu--section > .nav-link { min-height: 2.18rem; padding-top: .44rem; padding-bottom: .44rem; }
+.nav-group--nested > .nav-group__summary { min-height: 2.28rem; padding-top: .44rem; padding-bottom: .44rem; }
+.nav-group--nested .nav-submenu__link { min-height: 2.12rem; padding-top: .42rem; padding-bottom: .42rem; }

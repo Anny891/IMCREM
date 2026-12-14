@@ -72,6 +72,6 @@ class IdentifierValidationTest extends TestCase
 
     private function salePayload(array $extra = []): array
     {
-        return array_merge(['metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => 1, 'cantidad' => 1]]], $extra);
+        return array_merge(['idempotency_key' => 'validacion-venta', 'metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => 1, 'cantidad' => 1]]], $extra);
     }
 }

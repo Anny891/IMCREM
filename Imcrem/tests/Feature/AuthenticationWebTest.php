@@ -42,7 +42,7 @@ class AuthenticationWebTest extends TestCase
 
     public function test_guest_sees_login_and_dashboard_requires_authentication(): void
     {
-        $this->get(route('login'))->assertOk()->assertSee('Bienvenido de nuevo');
+        $this->get(route('login'))->assertOk()->assertSeeText('Acceso seguro a tu crecimiento');
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 

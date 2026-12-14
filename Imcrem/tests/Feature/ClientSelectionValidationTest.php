@@ -36,7 +36,7 @@ class ClientSelectionValidationTest extends TestCase
         $quote->assertCreated();
         $this->assertDatabaseHas('cotizaciones', ['cliente_id' => $this->client->id, 'nombre_cliente' => 'Cliente registrado']);
 
-        $sale = $this->actingAs($this->admin, 'sanctum')->postJson('/api/ventas', ['cliente_id' => $this->client->id, 'nombre_cliente' => 'Nombre ocasional incorrecto', 'metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]]);
+        $sale = $this->actingAs($this->admin, 'sanctum')->withHeader('Idempotency-Key', 'cliente-registrado')->postJson('/api/ventas', ['cliente_id' => $this->client->id, 'nombre_cliente' => 'Nombre ocasional incorrecto', 'metodo_pago' => 'transferencia', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 1]]]);
         $sale->assertCreated();
         $this->assertDatabaseHas('ventas', ['cliente_id' => $this->client->id, 'nombre_cliente' => 'Cliente registrado']);
     }

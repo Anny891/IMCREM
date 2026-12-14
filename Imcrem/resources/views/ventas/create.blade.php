@@ -4,6 +4,7 @@
 @php($oldPosForm = collect(['cliente_id','nombre_cliente','telefono_cliente','rtn_cliente','metodo_pago','descuento_tipo','descuento_valor','efectivo_recibido'])->mapWithKeys(fn($key) => [$key => old($key)])->all())
 <form method="POST" action="{{ route('ventas.store') }}" data-pos-form data-pos-start-step="{{ $errors->has('detalles') || $errors->has('efectivo_recibido') || $errors->has('metodo_pago') || $errors->has('descuento_valor') ? 2 : 1 }}">
 @csrf
+<input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
 <script type="application/json" data-client-directory>@json($clients->map(fn($client) => ['id' => $client->id, 'telefono' => $client->telefono, 'rtn' => $client->rtn])->values())</script>
 <script type="application/json" data-pos-old-form>@json($oldPosForm)</script><script type="application/json" data-pos-old-details>@json(old('detalles', []))</script>
 <input type="hidden" name="confirmar_precio_bajo_costo" value="0" data-cost-confirm>
