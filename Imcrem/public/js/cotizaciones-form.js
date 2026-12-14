@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentStep = Number(form.dataset.quoteStartStep || 1);
     let index = 0;
     const money = value => `L ${Number(value || 0).toFixed(2)}`;
+    const lineKey = row => `${row.dataset.product}:${row.querySelector('[data-presentation]')?.value || 'base'}`;
+    const discountKey = row => `${row.querySelector('[data-disc]')?.previousElementSibling?.value || 'monto'}:${Number(row.querySelector('[data-disc]')?.value || 0).toFixed(2)}`;
+    const mergeRow = row => { row.dataset.lineKey = lineKey(row); const target = [...lines.querySelectorAll('.quote-line')].find(other => other !== row && lineKey(other) === row.dataset.lineKey && discountKey(other) === discountKey(row)); if (!target) return row; const targetQty = target.querySelector('[data-qty]'); targetQty.value = Number(targetQty.value || 0) + Number(row.querySelector('[data-qty]')?.value || 0); row.remove(); return target; };
     const productMatches = () => {
         const term = (search?.value || '').toLocaleLowerCase();
         const categoryId = category?.value || '';
@@ -53,9 +56,14 @@ document.addEventListener('DOMContentLoaded', () => {
         row.innerHTML = `<div class="quote-line__identity"><strong>${product.nombre}</strong><small>${product.codigo} · ${product.stock} ${product.unidad} disponibles</small><input type="hidden" name="detalles[${rowIndex}][producto_id]" value="${product.id}"></div><label class="quote-line__field"><span>Presentación</span><select name="detalles[${rowIndex}][presentacion_id]" data-presentation><option value="">Unidad base · ${money(product.precio)}</option>${product.presentaciones.map(item => `<option value="${item.id}" data-price="${item.precio}" data-equivalence="${item.equivalencia}">${item.nombre} · ${item.equivalencia} ${product.unidad} · ${money(item.precio)}</option>`).join('')}</select></label><label class="quote-line__field quote-line__quantity"><span>Cantidad</span><input name="detalles[${rowIndex}][cantidad]" data-qty type="number" min="${product.decimales ? '0.001' : '1'}" step="${product.decimales ? '0.001' : '1'}" value="${old?.cantidad || 1}" required></label><details class="quote-line__discount"><summary>Descuento</summary><select name="detalles[${rowIndex}][descuento_tipo]"><option value="monto">Lempiras</option><option value="porcentaje">%</option></select><input name="detalles[${rowIndex}][descuento_valor]" data-disc type="number" min="0" step="0.01" value="${old?.descuento || 0}"></details><div class="quote-line__total"><span>Subtotal</span><output data-line-total>${money(product.precio)}</output></div><button type="button" class="quote-line__remove" data-remove>Quitar</button><small class="quote-stock-warning" data-warning></small>`;
         lines.append(row);
         if (old?.presentacion_id) row.querySelector('[data-presentation]').value = old.presentacion_id;
+        if (old?.descuento_tipo) row.querySelector('[data-disc]').previousElementSibling.value = old.descuento_tipo;
+        if (old?.descuento_valor !== undefined) row.querySelector('[data-disc]').value = old.descuento_valor;
         row.querySelectorAll('input,select').forEach(input => input.addEventListener('input', update));
+        row.querySelector('[data-presentation]').addEventListener('change', () => { mergeRow(row); update(); });
+        row.querySelector('[data-disc]').previousElementSibling.addEventListener('change', () => { mergeRow(row); update(); });
+        row.querySelector('[data-disc]').addEventListener('change', () => { mergeRow(row); update(); });
         row.querySelector('[data-remove]').onclick = () => { row.remove(); update(); };
-        update();
+        mergeRow(row); update();
     };
     const update = () => {
         let original = 0; let discount = 0;
