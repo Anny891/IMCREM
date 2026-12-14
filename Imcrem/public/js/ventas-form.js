@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const empty = document.querySelector('[data-pos-empty]'); const emptyCart = document.querySelector('[data-pos-empty-cart]');
     const q = document.querySelector('[data-pos-search]'); const cat = document.querySelector('[data-pos-category]'); const brand = document.querySelector('[data-pos-brand]');
     const panels = [...form.querySelectorAll('[data-pos-panel]')]; const indicators = [...form.querySelectorAll('[data-pos-indicator]')];
-    const summaryClient = form.querySelector('[data-pos-client-summary]'); let currentStep = Number(form.dataset.posStartStep || 1); let index = 0;
+    const summaryClient = form.querySelector('[data-pos-client-summary]'); const hasSaleError = Boolean(form.closest('body')?.querySelector('.alert--error')); let currentStep = hasSaleError ? 2 : Number(form.dataset.posStartStep || 1); let index = 0;
     const money = n => `L ${Number(n || 0).toFixed(2)}`;
     const setStep = step => { panels.forEach(panel => { const active = Number(panel.dataset.posPanel) === step; panel.hidden = !active; panel.classList.toggle('pos-step--active', active); }); indicators.forEach(item => { const number = Number(item.dataset.posIndicator); item.classList.toggle('is-active', number === step); item.classList.toggle('is-complete', number < step); }); currentStep = step; window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const productMatches = () => { const term = (q?.value || '').toLocaleLowerCase(); return catalog.filter(p => (!term || [p.nombre, p.codigo, p.codigo_barras, p.marca].join(' ').toLocaleLowerCase().includes(term)) && (!cat?.value || String(p.categoria_id) === cat.value) && (!brand?.value || p.marca === brand.value)); };

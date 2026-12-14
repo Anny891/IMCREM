@@ -62,4 +62,13 @@ class VentaManagementTest extends TestCase
         $this->assertDatabaseHas('productos', ['id' => $this->product->id, 'stock_actual' => '10.000']);
         $this->assertDatabaseHas('ventas', ['id' => $sale->id, 'estado' => 'anulada']);
     }
+
+    public function test_web_conserva_el_segundo_paso_ante_existencias_insuficientes(): void
+    {
+        $response = $this->actingAs($this->admin)->from(route('ventas.create'))->post(route('ventas.store'), ['idempotency_key' => 'stock-web', 'metodo_pago' => 'transferencia', 'nombre_cliente' => 'Cliente', 'detalles' => [['producto_id' => $this->product->id, 'cantidad' => 11, 'precio_confirmado' => 20, 'descuento_tipo' => 'monto', 'descuento_valor' => 0]]]);
+        $this->assertSame(11.0, (float) session()->getOldInput('detalles.0.cantidad'));
+        $this->assertSame('transferencia', session()->getOldInput('metodo_pago'));
+        $this->followRedirects($response)->assertSee('data-pos-start-step="2"', false)->assertSee('stock-web', false)->assertSee('Existencias insuficientes', false);
+        $this->assertDatabaseCount('ventas', 0);
+    }
 }
